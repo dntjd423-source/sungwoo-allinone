@@ -211,7 +211,7 @@ G("etc","추가 항목","현장에 따라 필요한 것 (여러 개 가능)","�
 const DEF_AUX=[O("wl","도배 시공 인건비","인",300000,"ww","작업자 수 = 발주평수 ÷ 16.5 (올림)"),O("wb","도배 부자재","평",8000,"py",""),O("ts","도기 셋팅","욕실",220000,"bath","")];
 const DEF_PROCS=[["철거",2],["창호",1],["설비",2],["전기",2],["목공",6],["타일",4],["필름",3],["도기",1],["도배",2],["마루",2],["도장",1],["조명",1],["가구",3],["도어",1],["입주청소",1],["기타",0]];
 const DEF_SETTINGS=()=>({groups:JSON.parse(JSON.stringify(DEF_GROUPS)),aux:JSON.parse(JSON.stringify(DEF_AUX)),procs:DEF_PROCS.map(([p,d])=>({p,d})),
- over:3,profit:10,vat:10,co:{name:"성우디자인 ((주)성우산업)",ceo:"대표 이동희",mgr:"신우성",tel:"010-4455-7490",mtel:"010-6472-7490",addr:"대구시 달성군 화원읍 성화로6길 8-2, 1층",biz:"514-81-85434"},
+ over:5,overV:2,profit:10,vat:10,co:{name:"성우디자인 ((주)성우산업)",ceo:"대표 이동희",mgr:"신우성",tel:"010-4455-7490",mtel:"010-6472-7490",addr:"대구시 달성군 화원읍 성화로6길 8-2, 1층",biz:"514-81-85434"},
  pay:{all:[[10,"계약 당일"],[40,"철거 후"],[40,"필름 작업 후"],[10,"공사 마감 후"]],part:[[10,"계약 당일"],[80,"공사 중간"],[10,"공사 마감 후"]]},
  as:"제품 하자의 경우에 한해 최대 1년으로 한함.",
  terms:"설계시공자는 공사의뢰인과 계약체결시, 공사내역은 견적서에 준하고, 첨부한 도서에 의해 설계를 완료하며, 설계도서에 규정된 사항대로 시공한다.\n설계시공자는 공사진행중 또는 완료 후 공사의뢰인의 요구에 의해 시설변경을 진행할 수 있고, 공사의뢰인은 시설변경에 수반하는 금액을 추가로 지불하기로 한다.\n설계시공자와 공사의뢰인은 신의에 입각하여 본 계약을 이행한다.\n본 계약에 표시되지 아니한 사항은 공사의뢰인과 설계시공자의 상의 하에 결정한다.\n본 계약을 증명하기 위해 계약서 2부를 작성, 공사의뢰인과 설계시공자는 각각 1부씩 보관한다.\n성우디자인에선 고객이 원치 않는 추가공사가 없을 시 추가금액이 발생하지 않는다. 고객이 직접 요청한 추가·변경 공사는 사전에 안내하고 동의를 받은 뒤 진행한다."});
@@ -230,7 +230,7 @@ const DIFFS=[
  ["현관장","간편견적 평당 20,000~40,000원","관리자 자당 140,000원","자당 14만원"],
  ["샷시","간편견적 평당 26~40만 (브랜드별)","관리자 'LG 22평 기준' 510만 (평당 약 23만)","간편견적 브랜드별 평당가"],
  ["도어","간편견적 1개 50만","관리자 도어·문틀 시공 45만 + 철거 5만 = 50만","50만원 (같은 금액, 철거 포함으로 표기)"],
- ["공과잡비","간편견적 5%","관리자 실측 견적 3%","3%"],
+ ["공과잡비","간편견적 5%","관리자 실측 견적 3%","5% (우성님 확정 2026-12-06)"],
  ["회사 전화","홈페이지 010-4455-7490","관리자 계약서 010-6472-7490","회사 010-4455-7490, 담당 010-6472-7490 둘 다 표기"]
 ];
 
@@ -611,7 +611,7 @@ function docHtml(title,body){const css=[...document.querySelectorAll("style")].m
 async function saveFile(name,html,el){try{await dl.save({filename:name.replace(/[\\/:*?"<>|]/g,"_"),data:html});el.className="msg";el.textContent="저장했어요. 파일을 열어 인쇄하면 PDF로 남길 수 있어요."}catch(e){el.className="msg err";el.textContent=e?.code==="declined"?"저장을 취소했어요.":"여기서는 파일 저장을 쓸 수 없어요. 글 복사를 써 주세요."}}
 
 /* ================= 시작 ================= */
-function normSet(d){const s=DEF_SETTINGS();if(!d)return s;if(Array.isArray(d.groups)&&d.groups.length&&!d.groups.some(g=>g.id==="elec")){const k=d.groups.findIndex(g=>g.id==="light");d.groups.splice(k+1,0,JSON.parse(JSON.stringify(DEF_GROUPS.find(g=>g.id==="elec"))))}if(Array.isArray(d.groups)){const e6=d.groups.find(g=>g.id==="elec")?.opts?.find(o=>o.id==="el6");if(e6&&e6.qk==="one"){e6.qk="cnt";e6.u="곳"}}return{...s,...d,co:{...s.co,...(d.co||{})},pay:d.pay||s.pay,groups:Array.isArray(d.groups)&&d.groups.length?d.groups:s.groups,aux:Array.isArray(d.aux)&&d.aux.length?d.aux:s.aux,procs:Array.isArray(d.procs)&&d.procs.length?d.procs:s.procs}}
+function normSet(d){const s=DEF_SETTINGS();if(!d)return s;if(d.overV!==2){if(d.over==null||+d.over===3)d.over=5;d.overV=2}if(Array.isArray(d.groups)&&d.groups.length&&!d.groups.some(g=>g.id==="elec")){const k=d.groups.findIndex(g=>g.id==="light");d.groups.splice(k+1,0,JSON.parse(JSON.stringify(DEF_GROUPS.find(g=>g.id==="elec"))))}if(Array.isArray(d.groups)){const e6=d.groups.find(g=>g.id==="elec")?.opts?.find(o=>o.id==="el6");if(e6&&e6.qk==="one"){e6.qk="cnt";e6.u="곳"}}return{...s,...d,co:{...s.co,...(d.co||{})},pay:d.pay||s.pay,groups:Array.isArray(d.groups)&&d.groups.length?d.groups:s.groups,aux:Array.isArray(d.aux)&&d.aux.length?d.aux:s.aux,procs:Array.isArray(d.procs)&&d.procs.length?d.procs:s.procs}}
 {const tl=$("topLogo");tl.src=LOGO;tl.style.display="inline";tl.parentNode.lastChild.textContent=""}
 render();
 (async()=>{const timer=setTimeout(()=>syncMsg("저장소 연결을 기다리는 중…"),10000);
