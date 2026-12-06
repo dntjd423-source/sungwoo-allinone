@@ -158,7 +158,7 @@ G("light","조명","조명 구성","기본 공사","조명","one",[0,1,2],[
 G("elec","전기·조명 개별 공사","부분 공사나 추가분 (여러 개 가능 · 수량 직접)","기본 공사","전기","multi",null,[
  O("el1","스위치 교체 (1구→3구 등)","개",null,"cnt","단가 미정: 단가표에서 입력",{mp:1,m:null}),O("el2","콘센트 신설","곳",100000,"cnt","관리자 도구 '콘센트 신설' 값",{mp:1,m:null}),
  O("el3","다운라이트 매립","개",null,"cnt","단가 미정",{mp:1,m:null}),O("el4","간접등 (LED바)","m",null,"cnt","단가 미정",{mp:1,m:null}),
- O("el5","실링팬 설치","개",null,"cnt","단가 미정",{mp:1,m:null}),O("el6","실링팬 천장보강","식",100000,"one","관리자 도구 값"),O("el7","등기구 교체 (일반)","개",null,"cnt","단가 미정",{mp:1,m:null})]),
+ O("el5","실링팬 설치","개",null,"cnt","단가 미정",{mp:1,m:null}),O("el6","실링팬 천장보강","곳",100000,"cnt","관리자 도구 값. 수량을 넣어야 금액에 들어감(자동 추가 안 함)"),O("el7","등기구 교체 (일반)","개",null,"cnt","단가 미정",{mp:1,m:null})]),
 G("win","샷시(창호)","샷시 교체하시나요?","기본 공사","창호","one",null,[
  O("w1","뷰프레임","평",400000,"py","대기업 정품, 단열·기밀 우수"),O("w2","KCC / 영림","평",340000,"py","가성비 인기, 정품 보증"),O("w3","공업사","평",260000,"py","저렴, 업체별 품질 편차"),O("w4","필름랩핑","평",70000,"py","겉면만 필름, 단열은 그대로")],{skip:1}),
 G("ext","발코니 확장","확장할 곳 (여러 곳 가능)","기본 공사","목공","multi",null,[
@@ -260,16 +260,16 @@ const aux=id=>SET.aux.find(a=>a.id===id);
 function lines(pi,j=job){if(!j)return[];const pl=j.plans[pi],out=[];
  for(const g of SET.groups){const s=pl.sel[g.id];if(!s)continue;if(g.req&&!out.some(l=>l.g?.id===g.req))continue;
   for(const [oid,qv] of Object.entries(s)){const o=opt(g,oid);if(!o)continue;
-   const key=g.id+":"+oid,ov=pl.ov?.[key]||{};let q=qv!=null&&qv!==""&&o.qk!=="py"&&o.qk!=="roll"?num(qv):autoQ(o.qk);if(ov.q!=null&&ov.q!=="")q=num(ov.q);
+   const key=g.id+":"+oid,ov=pl.ov?.[key]||{};const qnone=o.qk==="cnt"&&qv===""&&(ov.q==null||ov.q==="");let q=qv!=null&&qv!==""&&o.qk!=="py"&&o.qk!=="roll"?num(qv):autoQ(o.qk);if(ov.q!=null&&ov.q!=="")q=num(ov.q);if(qnone)q=0;
    const hasOv=ov.p!=null&&ov.p!=="",nop=!hasOv&&(o.p==null||o.p==="");let p=hasOv?num(ov.p):num(o.p),mp=!!pl.mat?.[key],mw=false;
-   if(mp&&!nop){if(o.m==null||o.m===""){mw=true}else p=Math.max(0,p-num(o.m))}
-   const nop2=nop||mw;
-   if(q>0)out.push({key,g,o,name:g.n+" · "+o.n+(mp?" (자재 현장 준비)":""),u:o.u,q,p,amt:nop2?0:Math.round(q*p),proc:g.proc,ovd:ov.q!=null||ov.p!=null,nop:nop2,mp,mw,base:!nop2&&!p&&!!o.base});
+   let mc=false;if(mp&&!nop){if(o.m==null||o.m===""){mw=true}else if(num(o.m)>p){mc=true}else p=p-num(o.m)}
+   const nop2=nop||mw||mc||qnone;
+   if(q>0||qnone)out.push({key,g,o,qnone,mc,name:g.n+" · "+o.n+(mp?" (자재 현장 준비)":""),u:o.u,q,p,amt:nop2?0:Math.round(q*p),proc:g.proc,ovd:ov.q!=null||ov.p!=null,nop:nop2,mp,mw,base:!nop2&&!p&&!!o.base});
    for(const aid of o.aux||[]){const a=aux(aid);if(!a)continue;const k2="aux:"+aid+":"+g.id,ov2=pl.ov?.[k2]||{};let q2=autoQ(a.qk);if(ov2.q!=null&&ov2.q!=="")q2=num(ov2.q);const p2=ov2.p!=null&&ov2.p!==""?num(ov2.p):num(a.p);
     if(q2>0)out.push({key:k2,g,o:a,name:g.n+" · "+a.n,u:a.u,q:q2,p:p2,amt:Math.round(q2*p2),proc:g.proc,ovd:ov2.q!=null||ov2.p!=null})}}}
- for(const x of pl.extra||[]){const q=num(x.q),p=num(x.p);if(x.n&&q*p)out.push({key:"x:"+x.id,name:x.n,u:x.u||"식",q,p,amt:Math.round(q*p),proc:x.proc||"기타",custom:1})}
+ for(const x of pl.extra||[]){if(!String(x.n||"").trim())continue;const qn=x.q==null||x.q==="",pn=x.p==null||x.p==="",q=num(x.q),p=num(x.p);if(!qn&&q<=0)continue;out.push({key:"x:"+x.id,o:{n:x.n},name:x.n,u:x.u||"식",q,p,amt:qn||pn?0:Math.round(q*p),proc:x.proc||"기타",custom:1,nop:qn||pn,qnone:qn})}
  return out}
-function totals(pi,j=job){const L=lines(pi,j),sub=L.reduce((s,l)=>s+l.amt,0),pl=j?.plans[pi]||{};
+function totals(pi,j=job){const sn=j?.ct?.snap;if(sn&&sn.pi===pi&&j.signedAt)return sn.t;const L=lines(pi,j),sub=L.reduce((s,l)=>s+l.amt,0),pl=j?.plans[pi]||{};
  const over=Math.round(sub*num(SET.over)/100),profit=Math.round(sub*num(SET.profit)/100),disc=num(pl.disc),pre=sub+over+profit-disc,vat=j?.vatIn?Math.round(pre*num(SET.vat)/100):0;
  let total=pre+vat;total=Math.floor(total/10000)*10000;return{L,sub,over,profit,disc,pre,vat,total,nop:L.filter(l=>l.nop),mw:L.filter(l=>l.mw)}}
 
@@ -320,6 +320,7 @@ function vMsr(){const m=job.m;
   <div><label for="j_addr">동·호수 / 주소</label><input id="j_addr" data-j="addr" value="${esc(job.addr)}"></div>
   <div><label for="j_cust">고객 이름</label><input id="j_cust" data-j="cust" value="${esc(job.cust)}"></div>
   <div><label for="j_tel">연락처</label><input id="j_tel" data-j="tel" inputmode="tel" value="${esc(job.tel)}"></div></div></section>
+ <details class="card"><summary>홈페이지·카톡 실측 신청 불러오기</summary><p class="mu">홈페이지 '작성 내용 복사'로 받은 [실측 신청] 글을 그대로 붙여 넣으세요.</p><textarea id="apIn" placeholder="[실측 신청]&#10;이름: …&#10;연락처: …"></textarea><div class="row"><button class="sm p" id="apGo">불러오기</button><span class="msg" id="apm"></span></div></details>
  <section class="card"><h2>실측 수치</h2><div class="g g3">
   ${stepper("py","공급 평수","평")}${stepper("bath","욕실 수","칸")}${stepper("door","교체할 문","개")}${stepper("ext","확장 개소","곳")}${stepper("bal","발코니 칸 (탄성)","칸")}${stepper("closet","붙박이장","자")}${stepper("shoe","현관장","자")}${stepper("rooms","방 수","개")}</div>
   <p class="msg" id="mcalc"></p>
@@ -327,6 +328,12 @@ function vMsr(){const m=job.m;
   <div class="row" ${sample?"":"hidden"}><button class="a" id="aiSel">메모로 상담 항목 자동 선택 (AI)</button><span class="msg" id="aim"></span></div></section>
  <section class="card"><h2>현장 사진</h2><p class="mu">실측하면서 찍은 사진은 '사진·시공 후 모습'에서 올리면 새 자재를 입힌 예상 이미지를 보여 줄 수 있어요.</p><div class="row"><button data-go="pho">사진 올리러 가기 (${photos.length}장)</button></div></section>
  <div class="row" style="margin-bottom:24px"><button class="sm x" id="delJob">이 현장 삭제</button></div>`;
+ $("apGo").onclick=()=>{const t=$("apIn").value,g=k=>{const m=t.match(new RegExp(k+"\\s*:\\s*(.+)"));const v=m?m[1].trim():"";return v==="-"?"":v};
+  const nm=g("이름"),tel=g("연락처"),site=g("현장"),py=g("평형"),bud=g("예산"),dt=g("희망 실측일"),tm=g("희망 실측 시간"),sc=g("공사 범위"),q=g("문의"),how=g("상담 방법");
+  if(!nm&&!tel&&!site){$("apm").className="msg err";$("apm").textContent="[실측 신청] 형식을 찾지 못했어요.";return}
+  if(nm)job.cust=nm;if(tel)job.tel=tel;if(site)job.apt=site;const pn=py.match(/(\d+)\s*평/);if(pn&&!num(job.m.py))job.m.py=+pn[1]+(/대/.test(py)?5:0);
+  job.req={py,bud,dt,tm,sc,q,how,at:new Date().toISOString()};job.m.memo=[job.m.memo,`[홈페이지 신청] 평형 ${py||"-"} · 예산 ${bud||"-"} · 희망 실측 ${dt||"-"} ${tm} · 공사 범위 ${sc||"-"} · 상담 ${how||"-"}`+(q?`\n문의: ${q}`:"")].filter(Boolean).join("\n");
+  saveJob(true);vMsr();$("apm").textContent="불러왔어요. "+(pn?`평형 '${py}'은 ${job.m.py}평으로 넣었어요(실측 후 고쳐 주세요).`:"")};
  mcalc();const b=$("aiSel");if(b)b.onclick=()=>aiSelect(b);
  $("delJob").onclick=async e=>{const x=e.currentTarget;if(x.dataset.arm!=="1"){x.dataset.arm="1";x.textContent="사진까지 모두 지워져요. 정말 삭제할까요?";return}const id=job.id;await queue(()=>store.delJob(id));jobs=jobs.filter(j=>j.id!==id);openJob([...jobs].sort((a,b)=>(b.updated||"")>(a.updated||"")?1:-1)[0]?.id)}}
 function mcalc(){const e=$("mcalc");if(!e)return;e.textContent=num(job.m.py)?`도배 ${autoQ("roll")}롤 · 도배 작업자 ${autoQ("ww")}명 · 싱크대 약 ${r1(num(job.m.py)*0.145)}m 로 계산해요.`:"공급 평수를 넣으면 도배 롤 수와 작업자 수가 자동 계산돼요."}
@@ -341,7 +348,7 @@ function vCon(){const pi=job.pi,pl=job.plans[pi];let sec="";
   const qs=g.opts.filter(o=>o.id in s&&["cnt","bath","door","closet","shoe","bal"].includes(o.qk));
   if(qs.length)h+=`<div class="qty">`+qs.map(o=>`<label>${esc(o.n)} <input type="number" inputmode="decimal" min="0" data-qg="${g.id}" data-qo="${o.id}" value="${esc(s[o.id]!=null&&s[o.id]!==""?s[o.id]:autoQ(o.qk))}"> ${esc(o.u)}</label>${o.mp?`<label><input type="checkbox" data-mpk="${g.id}:${o.id}"${pl.mat?.[g.id+":"+o.id]?" checked":""}>자재 현장 준비 (시공비만)</label>`:""}`).join("")+`</div>`;
   if(g.id==="elec"&&gl.length&&pl.sel.light&&lines(pi).some(l=>l.g?.id==="light"))h+=`<p class="msg err">조명 패키지(평당)에도 매립등·간접등이 들어갈 수 있어요. 같은 공사를 두 번 받지 않도록, 방 하나만 하는 부분 공사라면 '조명'을 '안 함'으로 두세요.</p>`;
-  const warn=gl.filter(l=>l.nop||l.mw);if(warn.length)h+=`<p class="msg err">${warn.map(l=>esc(l.o.n)+(l.mw?": 자재비가 비어 있어 시공비를 계산할 수 없어요. 중복 청구를 막으려고 '별도 협의'로 두었어요. 단가표에서 자재비를 넣어 주세요":": 단가 미정이라 합계에 빠져 있어요")).join("<br>")}</p>`;
+  const warn=gl.filter(l=>l.nop||l.mw);if(warn.length)h+=`<p class="msg err">${warn.map(l=>esc(l.o.n)+(l.qnone?": 수량 미정이라 합계에 빠져 있어요":l.mc?": 자재비가 단가보다 커요. 단가표를 고치기 전까지 '별도 협의'로 둬요":l.mw?": 자재비가 비어 있어 시공비를 계산할 수 없어요. 중복 청구를 막으려고 '별도 협의'로 두었어요. 단가표에서 자재비를 넣어 주세요":": 단가 미정이라 합계에 빠져 있어요")).join("<br>")}</p>`;
   return h+`</div>`}).join("");
  $("view").innerHTML=`<h1>상담 · 고객과 함께 고르기</h1><p class="lede">세 가지 안을 따로 고를 수 있어요. 처음엔 기본·추천·고급으로 미리 채워 두었어요.</p>
  <div class="plans">${job.plans.map((p,i)=>`<button aria-pressed="${i===pi}" data-pl="${i}"><b>${esc(p.n)}</b>${won(totals(i).total)}원</button>`).join("")}</div>
@@ -359,8 +366,8 @@ function quoteDoc(pi,edit){const t=totals(pi),pl=job.plans[pi],co=SET.co,procs=[
  <p class="big">합계 금액 ${won(t.total)}원 <span class="mu" style="font:400 14px sans-serif">(${job.vatIn?"부가세 포함":"부가세 별도"} · 만원 미만 절사)</span></p>
  ${t.L.length?`<div class="scroll"><table class="stack"><thead><tr><th>공정</th><th>항목</th><th class="num">수량</th><th class="num">단가</th><th class="num">금액</th>${edit?"<th></th>":""}</tr></thead><tbody>
  ${procs.map(pr=>t.L.filter(l=>l.proc===pr).map((l,i)=>`<tr><td>${i?"":esc(pr)}</td><td>${esc(l.name)}${l.ovd?' <span class="mu">(수정됨)</span>':""}</td>
-  <td class="num">${edit?`<input type="number" step="0.1" data-ok="${esc(l.key)}" data-of="q" value="${l.q}" style="max-width:90px">`:r1(l.q)} ${esc(l.u)}</td>
-  <td class="num">${edit?`<input type="number" data-ok="${esc(l.key)}" data-of="p" value="${l.nop?"":l.p}" placeholder="미정" style="max-width:120px">`:l.nop?"미정":won(l.p)}</td><td class="num">${l.nop?"별도 협의":l.base?"기본 포함":won(l.amt)}</td>
+  <td class="num">${edit&&!l.custom?`<input type="number" step="0.1" data-ok="${esc(l.key)}" data-of="q" value="${l.qnone?"":l.q}" placeholder="미정" style="max-width:90px">`:l.qnone?"미정":r1(l.q)} ${esc(l.u)}</td>
+  <td class="num">${edit&&!l.custom?`<input type="number" data-ok="${esc(l.key)}" data-of="p" value="${l.nop?"":l.p}" placeholder="미정" style="max-width:120px">`:l.nop?"미정":won(l.p)}</td><td class="num">${l.nop?"별도 협의":l.base?"기본 포함":won(l.amt)}</td>
   ${edit?`<td>${l.custom?`<button class="sm x" data-xdel="${esc(l.key.slice(2))}">삭제</button>`:l.ovd?`<button class="sm" data-orst="${esc(l.key)}">원래대로</button>`:""}</td>`:""}</tr>`).join("")).join("")}
  </tbody></table></div>
  <table style="max-width:440px;margin:14px 0 0 auto"><tbody><tr><td>공사 소계</td><td class="num">${won(t.sub)}원</td></tr><tr><td>공과잡비 ${esc(SET.over)}%</td><td class="num">${won(t.over)}원</td></tr><tr><td>기업이윤 ${esc(SET.profit)}%</td><td class="num">${won(t.profit)}원</td></tr>
@@ -374,9 +381,9 @@ function vQuo(){const pi=job.pi,pl=job.plans[pi];
   ${quoEdit?`<div class="g g4" style="margin-top:6px"><div><label for="pn">안 이름</label><input id="pn" data-pn value="${esc(pl.n)}"></div><div><label for="pd">할인 (원)</label><input id="pd" type="number" data-pd value="${esc(pl.disc)}"></div></div>
   <div class="row"><button class="sm" id="addX">항목 직접 추가</button></div>${(pl.extra||[]).map(x=>`<div class="g g4" style="margin-top:6px"><input aria-label="항목 이름" data-x="${esc(x.id)}" data-xf="n" value="${esc(x.n)}" placeholder="항목 이름"><input aria-label="단위" data-x="${esc(x.id)}" data-xf="u" value="${esc(x.u)}" placeholder="단위"><input type="number" aria-label="수량" data-x="${esc(x.id)}" data-xf="q" value="${esc(x.q)}" placeholder="수량"><input type="number" aria-label="단가" data-x="${esc(x.id)}" data-xf="p" value="${esc(x.p)}" placeholder="단가"></div>`).join("")}`:""}
   <p class="msg" id="qm"></p></div>${quoteDoc(pi,quoEdit)}`;
- $("qEdit").onchange=e=>{quoEdit=e.target.checked;vQuo()};$("qVat").onchange=e=>{job.vatIn=e.target.checked;saveJob();vQuo();dock()};
+ $("qEdit").onchange=e=>{if(job.signedAt&&job.ct.snap?.pi===pi){e.target.checked=false;$("qm").textContent="계약이 확정된 안이라 금액을 고칠 수 없어요. 계약서에서 '계약 확정 취소'를 먼저 눌러 주세요.";return}quoEdit=e.target.checked;vQuo()};$("qVat").onchange=e=>{job.vatIn=e.target.checked;saveJob();vQuo();dock()};
  $("cpQ").onclick=()=>copy(quoteText(pi),$("qm"));const d=$("dlQ");if(d)d.onclick=()=>saveFile(`견적서_${job.apt||"현장"}_${pl.n}.html`,docHtml("견적서",quoteDoc(pi,false)),$("qm"));
- const ax=$("addX");if(ax)ax.onclick=()=>{pl.extra=pl.extra||[];pl.extra.push({id:uid("x"),n:"",u:"식",q:1,p:0,proc:"기타"});saveJob();vQuo()}}
+ const ax=$("addX");if(ax)ax.onclick=()=>{pl.extra=pl.extra||[];pl.extra.push({id:uid("x"),n:"",u:"식",q:1,p:"",proc:"기타"});saveJob();vQuo()}}
 function quoteText(pi){const t=totals(pi),pl=job.plans[pi],a=[`[성우디자인 견적서] ${job.apt} ${job.cust} 고객님 · ${pl.n}`,`공급 ${job.m.py}평 · 욕실 ${job.m.bath}칸`,""];
  for(const l of t.L)a.push(l.nop?`- ${l.name}: ${r1(l.q)}${l.u} (단가 별도 협의)`:`- ${l.name}: ${r1(l.q)}${l.u} × ${won(l.p)} = ${won(l.amt)}원`);
  a.push("",`공사 소계 ${won(t.sub)}원`,`공과잡비·기업이윤 ${won(t.over+t.profit)}원`);if(t.disc)a.push(`할인 -${won(t.disc)}원`);if(job.vatIn)a.push(`부가세 ${won(t.vat)}원`);a.push(`합계 ${won(t.total)}원 (${job.vatIn?"부가세 포함":"부가세 별도"})`,"",`문의 ${SET.co.tel}`);return a.join("\n")}
@@ -400,10 +407,14 @@ function vCtr(){const ct=job.ct;if(job.chosen==null)job.chosen=job.pi;
  <div class="card"><div class="g g3"><div><label for="cpl">계약할 안</label><select id="cpl">${job.plans.map((p,i)=>`<option value="${i}"${i===job.chosen?" selected":""}>${esc(p.n)} · ${won(totals(i).total)}원</option>`).join("")}</select></div>
  <div><label for="ckd">공사 구분</label><select id="ckd"><option value="all"${ct.kind!=="part"?" selected":""}>전체공사 (${SET.pay.all.map(x=>x[0]).join("/")})</option><option value="part"${ct.kind==="part"?" selected":""}>부분공사 (${SET.pay.part.map(x=>x[0]).join("/")})</option></select></div>
  <div><label for="cst">착공일</label><input id="cst" type="date" value="${esc(job.sch.start)}"></div></div>
+ ${(()=>{if(job.signedAt)return`<p class="msg">계약 확정 ${esc(new Date(job.signedAt).toLocaleString("ko-KR"))} · 이 안의 품목·금액은 고정돼서 단가표를 바꿔도 달라지지 않아요.</p>`;const tt=totals(job.chosen),dup=tt.L.some(l=>l.g?.id==="light")&&tt.L.some(l=>l.g?.id==="elec");return tt.nop.length||dup?`<p class="msg err">${tt.nop.length?`미정 ${tt.nop.length}개: ${tt.nop.map(l=>esc(l.o?.n||l.name)).join(", ")}. `:""}${dup?"조명 패키지와 개별 조명이 함께 있어요.":""}</p><label style="color:var(--ink)"><input type="checkbox" id="ack">고객과 미정·중복 항목을 별도 협의하기로 확인했어요</label>`:""})()}
  <div class="row"><button class="a" id="sign" ${job.signedAt?"hidden":""}>서명 완료 · 계약 확정</button><button class="sm" id="unsign" ${job.signedAt?"":"hidden"}>계약 확정 취소</button><button class="sm" id="dlC" ${dl?"":"hidden"}>계약서 파일로 저장</button><button class="sm" id="cpC">계약 요약 복사</button></div><p class="msg" id="cm"></p></div>${ctrDoc(false)}`;
  $("cpl").onchange=e=>{job.chosen=+e.target.value;saveJob();vCtr();dock()};$("ckd").onchange=e=>{ct.kind=e.target.value;saveJob();vCtr()};$("cst").onchange=e=>{job.sch.start=e.target.value;saveJob();vCtr()};
- $("sign").onclick=()=>{if(!ct.sigC||!ct.sigS){$("cm").className="msg err";$("cm").textContent="고객과 담당자 서명을 모두 받아 주세요.";return}job.signedAt=new Date().toISOString();job.status="계약 완료";saveJob(true);vCtr();dock()};
- $("unsign").onclick=()=>{job.signedAt=null;job.status="계약 진행";saveJob();vCtr();dock()};
+ $("sign").onclick=()=>{const tt=totals(job.chosen),dup=tt.L.some(l=>l.g?.id==="light")&&tt.L.some(l=>l.g?.id==="elec");
+  if((tt.nop.length||dup)&&!$("ack")?.checked){$("cm").className="msg err";$("cm").textContent=(tt.nop.length?`단가·수량이 정해지지 않은 ${tt.nop.length}개 항목이 있어요. `:"")+(dup?"조명 패키지와 개별 조명이 함께 들어가 있어요. ":"")+"고치거나, 고객과 별도 협의로 확인했다면 아래 확인란을 체크해 주세요.";return}
+  if(!ct.sigC||!ct.sigS){$("cm").className="msg err";$("cm").textContent="고객과 담당자 서명을 모두 받아 주세요.";return}
+  ct.snap={pi:job.chosen,at:new Date().toISOString(),t:JSON.parse(JSON.stringify({...tt,L:tt.L.map(l=>({key:l.key,name:l.name,u:l.u,q:l.q,p:l.p,amt:l.amt,proc:l.proc,nop:l.nop,qnone:l.qnone,base:l.base,o:{n:l.o?.n||l.name}})),nop:tt.nop.map(l=>({o:{n:l.o?.n||l.name}})),mw:[]}))};job.signedAt=new Date().toISOString();job.status="계약 완료";saveJob(true);vCtr();dock()};
+ $("unsign").onclick=()=>{job.signedAt=null;delete ct.snap;job.status="계약 진행";saveJob();vCtr();dock()};
  const d=$("dlC");if(d)d.onclick=()=>saveFile(`계약서_${job.apt||"현장"}.html`,docHtml("공사 계약서",ctrDoc(true)+quoteDoc(job.chosen,false)),$("cm"));
  $("cpC").onclick=()=>{const t=totals(job.chosen),s=schedule();copy([`[성우디자인 계약 안내] ${job.apt} ${job.cust} 고객님`,`계약 금액 ${won(t.total)}원 (${job.plans[job.chosen].n})`,s.start?`공사 기간 ${s.start} ~ ${s.end}`:"",...payRows(t.total).map(r=>`${r.w} ${r.pc}%: ${won(r.amt)}원`),`문의 ${SET.co.tel}`].filter(Boolean).join("\n"),$("cm"))};
  document.querySelectorAll("canvas[data-pad]").forEach(sigPad);
@@ -415,7 +426,7 @@ function sigPad(cv){const k=cv.dataset.pad,r=cv.getBoundingClientRect(),dpr=Math
  cv.onpointerup=()=>{on=false;if(dirty){const o=document.createElement("canvas");o.width=420;o.height=Math.round(420*cv.height/cv.width);o.getContext("2d").drawImage(cv,0,0,o.width,o.height);job.ct[k]=o.toDataURL("image/png");saveJob()}}}
 
 /* ================= ⑤ 공정표 ================= */
-function schedule(){const pi=job.chosen??job.pi,used=new Set(lines(pi).map(l=>l.proc)),st=job.sch.start,rows=[];
+function schedule(){const pi=job.chosen??job.pi,used=new Set(totals(pi).L.map(l=>l.proc)),st=job.sch.start,rows=[];
  const pd=p=>{const v=job.sch.days?.[p.p];return v!=null&&v!==""?num(v):num(p.d)};
  let d=pD(st);const skip=()=>{while(d&&job.sch.sunOff&&d.getDay()===0)d.setDate(d.getDate()+1)};
  for(const p of SET.procs){if(!used.has(p.p))continue;const n=pd(p);if(!n){rows.push({p:p.p,n:0});continue}
@@ -441,15 +452,20 @@ function kcal(s){const R=s.rows.filter(r=>r.s),ttl=esc((job.apt||"현장")+" 인
   weeks.push(h+`<div style="grid-row:1;grid-column:2;height:24px"></div></div>`)}
  const days=Math.round((b-a)/864e5)+1;
  return `<div class="sheet">${khead("INTERIOR SCHEDULE",ttl,`<span>${a.getFullYear()}. ${kfd(a)} – ${kfd(b)}</span><b></b><span>공사 ${days}일</span>`)}<div class="kgr"><div class="kwd"><i></i>${WDK.map((w,i)=>`<b class="${i===0?"su":i===6?"sa":""}">${w}</b>`).join("")}</div>${weeks.join("")}</div><div class="kft"><span>SUNGWOO DESIGN</span><span>${a.getFullYear()}</span></div></div>`}
+function wsheet(s){const t=totals(job.chosen??job.pi),procs=[...new Set(t.L.map(l=>l.proc))];
+ return `<div class="sheet">${khead("WORK ORDER",esc((job.apt||"현장")+" 공정별 작업지시 · 자재 목록"),`<span>${esc(job.addr||"")}</span>${job.signedAt?`<b></b><span>계약 ${esc(job.signedAt.slice(0,10))}</span>`:""}`)}
+ ${procs.map(pr=>{const r=s.rows.find(x=>x.p===pr);return `<div style="margin-top:12px"><span class="psc" style="--c:${pcol(pr)}">${esc(pr)}${r?.s?`<small>${esc(r.s.slice(5))}${r.e!==r.s?"~"+esc(r.e.slice(5)):""}</small>`:""}</span>
+ <table style="margin-top:6px"><tbody>${t.L.filter(l=>l.proc===pr).map(l=>`<tr><td>${esc(l.name)}</td><td class="num">${l.qnone?"수량 미정":r1(l.q)+" "+esc(l.u)}</td></tr>`).join("")}</tbody></table></div>`}).join("")}
+ <div class="kft"><span>SUNGWOO DESIGN</span><span>${esc(today().slice(0,4))}</span></div></div>`}
 function vSch(){const s=schedule();
  $("view").innerHTML=`<h1>공정표 · 일정표 ${s.start?`<span style="font-size:.6em;color:var(--sub)">${esc(s.start)} 착공, ${s.days}일</span>`:""}</h1><p class="lede">계약한 안에 들어간 공정만 순서대로 붙여요. 공정별 일수를 바꾸면 전체 일정이 바로 다시 계산돼요.</p>
  <div class="card"><div class="g g3"><div><label for="sst">착공일</label><input id="sst" type="date" value="${esc(job.sch.start)}"></div><div><label>&nbsp;</label><label style="color:var(--ink)"><input type="checkbox" id="sun"${job.sch.sunOff?" checked":""}>일요일 쉬기</label></div><div><label>&nbsp;</label><button class="sm" id="cpS">공정표 글 복사</button> <button class="sm" id="dlS" ${dl?"":"hidden"}>파일로 저장</button></div></div><p class="msg" id="sm"></p></div>
- <div class="plans"><button aria-pressed="${schTab==="list"}" data-stab="list"><b>날짜별</b>공정표</button><button aria-pressed="${schTab==="cal"}" data-stab="cal"><b>달력</b>일정표</button></div>
- ${schTab==="cal"?kcal(s):psheet(s)}
+ <div class="plans"><button aria-pressed="${schTab==="list"}" data-stab="list"><b>날짜별</b>공정표</button><button aria-pressed="${schTab==="cal"}" data-stab="cal"><b>달력</b>일정표</button><button aria-pressed="${schTab==="wo"}" data-stab="wo"><b>현장 인계</b>작업지시·자재</button></div>
+ ${schTab==="cal"?kcal(s):schTab==="wo"?wsheet(s):psheet(s)}
  <details class="card" style="margin-top:14px"${s.start?"":" open"}><summary>공정별 일수 바꾸기</summary><div class="g g4">${s.rows.map(r=>`<div><label for="sd_${esc(r.p)}"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${pcol(r.p)};margin-inline-end:6px"></span>${esc(r.p)}</label><input id="sd_${esc(r.p)}" type="number" min="0" data-sd="${esc(r.p)}" value="${r.n}"></div>`).join("")}</div></details>`;
  $("sst").onchange=e=>{job.sch.start=e.target.value;saveJob();vSch()};$("sun").onchange=e=>{job.sch.sunOff=e.target.checked;saveJob();vSch()};
  document.querySelectorAll("[data-stab]").forEach(b=>b.onclick=()=>{schTab=b.dataset.stab;vSch()});
- const d=$("dlS");if(d)d.onclick=()=>saveFile(`공정표_${job.apt||"현장"}.html`,docHtml("공정표",psheet(s)+"<div style='height:24px'></div>"+kcal(s)),$("sm"));
+ const d=$("dlS");if(d)d.onclick=()=>saveFile(`공정표_${job.apt||"현장"}.html`,docHtml("공정표",psheet(s)+"<div style='height:24px'></div>"+kcal(s)+"<div style='height:24px'></div>"+wsheet(s)),$("sm"));
  $("cpS").onclick=()=>copy([`[성우디자인 공정표] ${job.apt}`,...s.rows.filter(r=>r.s).map(r=>`${r.p}: ${r.s.slice(5)}${r.s!==r.e?" ~ "+r.e.slice(5):""}`),`준공 예정 ${s.end}`].join("\n"),$("sm"))}
 
 /* ================= 사진 · 시공 후 이미지 ================= */
@@ -589,7 +605,7 @@ function docHtml(title,body){const css=[...document.querySelectorAll("style")].m
 async function saveFile(name,html,el){try{await dl.save({filename:name.replace(/[\\/:*?"<>|]/g,"_"),data:html});el.className="msg";el.textContent="저장했어요. 파일을 열어 인쇄하면 PDF로 남길 수 있어요."}catch(e){el.className="msg err";el.textContent=e?.code==="declined"?"저장을 취소했어요.":"여기서는 파일 저장을 쓸 수 없어요. 글 복사를 써 주세요."}}
 
 /* ================= 시작 ================= */
-function normSet(d){const s=DEF_SETTINGS();if(!d)return s;if(Array.isArray(d.groups)&&d.groups.length&&!d.groups.some(g=>g.id==="elec")){const k=d.groups.findIndex(g=>g.id==="light");d.groups.splice(k+1,0,JSON.parse(JSON.stringify(DEF_GROUPS.find(g=>g.id==="elec"))))}return{...s,...d,co:{...s.co,...(d.co||{})},pay:d.pay||s.pay,groups:Array.isArray(d.groups)&&d.groups.length?d.groups:s.groups,aux:Array.isArray(d.aux)&&d.aux.length?d.aux:s.aux,procs:Array.isArray(d.procs)&&d.procs.length?d.procs:s.procs}}
+function normSet(d){const s=DEF_SETTINGS();if(!d)return s;if(Array.isArray(d.groups)&&d.groups.length&&!d.groups.some(g=>g.id==="elec")){const k=d.groups.findIndex(g=>g.id==="light");d.groups.splice(k+1,0,JSON.parse(JSON.stringify(DEF_GROUPS.find(g=>g.id==="elec"))))}if(Array.isArray(d.groups)){const e6=d.groups.find(g=>g.id==="elec")?.opts?.find(o=>o.id==="el6");if(e6&&e6.qk==="one"){e6.qk="cnt";e6.u="곳"}}return{...s,...d,co:{...s.co,...(d.co||{})},pay:d.pay||s.pay,groups:Array.isArray(d.groups)&&d.groups.length?d.groups:s.groups,aux:Array.isArray(d.aux)&&d.aux.length?d.aux:s.aux,procs:Array.isArray(d.procs)&&d.procs.length?d.procs:s.procs}}
 {const tl=$("topLogo");tl.src=LOGO;tl.style.display="inline";tl.parentNode.lastChild.textContent=""}
 render();
 (async()=>{const timer=setTimeout(()=>syncMsg("저장소 연결을 기다리는 중…"),10000);
