@@ -318,7 +318,7 @@ function defSel(i){const sel={};for(const g of SET.groups){if(!g.def)continue;co
 function newJob(){const t=new Date().toISOString();return{id:uid("j"),apt:"",cust:"",tel:"",addr:"",date:today(),status:"실측",started:t,signedAt:null,
  m:{py:"",bath:2,rooms:3,door:"",ext:0,bal:0,closet:0,shoe:0,memo:""},plans:[0,1,2].map(i=>({n:i===1?"견적":PLAN_N[i],sel:{},cq:{},ov:{},extra:[],disc:0})),pi:1,chosen:null,vatIn:false,
  ct:{kind:"all",start:"",period:"",sigC:"",sigS:""},sch:{start:"",sunOff:true,days:{}},lum:{},lumVat:false,created:t,updated:t}}
-function openJob(id,obj){cur=id||null;const f=jobs.find(x=>x.id===id);job=obj||(f?JSON.parse(JSON.stringify(f)):null);dirty=false;selPhoto=null;draft=null;subPhotos();render()}
+function openJob(id,obj){if(job&&saveT&&dirty){clearTimeout(saveT);saveT=null;const b=JSON.parse(JSON.stringify(job));jobs=jobs.filter(x=>x.id!==b.id).concat([b]);queue(async()=>{await store.job(b);syncMsg(useLocal?"이 기기에 저장됨":"저장됨")})}cur=id||null;const f=jobs.find(x=>x.id===id);job=obj||(f?JSON.parse(JSON.stringify(f)):null);dirty=false;selPhoto=null;draft=null;subPhotos();render()}
 function top(){if(job){const k=jobs.findIndex(x=>x.id===job.id);if(k>=0)jobs[k]={...jobs[k],apt:job.apt,cust:job.cust,status:job.status}}const s=[...jobs].sort((a,b)=>(b.updated||"")>(a.updated||"")?1:-1);
  $("jobSel").innerHTML=s.length?s.map(j=>`<option value="${esc(j.id)}"${j.id===cur?" selected":""}>${esc(j.apt||"현장명 없음")} · ${esc(j.cust||"고객")} · ${esc(j.status)}</option>`).join(""):`<option value="">현장이 없어요. "새 현장"을 누르세요</option>`;
  for(const b of $("steps").querySelectorAll("button"))b.setAttribute("aria-selected",b.dataset.v===view);dock()}
@@ -657,11 +657,13 @@ JSON만: {"items":[{"k":"코드","q":숫자,"why":"짧은 근거","note":"현장
 function priceAsk(it,cur,quoteOnly,done){let w=$("pmod");if(!w){w=document.createElement("div");w.id="pmod";document.body.appendChild(w)}
  w.innerHTML=`<div class="pmb" role="dialog" aria-modal="true" aria-labelledby="pmt"><h2 id="pmt">단가를 수정하시겠습니까?</h2><p style="margin:0 0 4px"><b>${esc(it.n)}</b></p><p class="mu" style="margin:0 0 10px">지금 단가표: ${it.p==null||it.p===""?"금액 미정":won(it.p)+"원"} / ${esc(it.u)}</p>
  <label for="pmv">새 단가 (원 / ${esc(it.u)})</label><input id="pmv" type="number" inputmode="numeric" value="${esc(cur??it.p??"")}">
- <div class="row" style="flex-direction:column;align-items:stretch"><button class="p" id="pmS">확인 · 단가표에 저장 (다음 견적부터 계속 적용)</button>${quoteOnly?`<button id="pmO">이번 견적에만 적용</button>`:""}<button class="sm" id="pmC">취소</button></div></div>`;
+ <div class="row" style="flex-direction:column;align-items:stretch"><button class="p" id="pmS">확인 · 단가표에 저장 (이 현장과 앞으로의 견적에 계속 적용)</button><p class="mu" style="margin:2px 0 0;font-size:12px">이미 만든 다른 현장 견적은 예전 단가 그대로 둬요.</p>${quoteOnly?`<button id="pmO">이번 견적에만 적용</button>`:""}<button class="sm" id="pmC">취소</button></div></div>`;
  w.hidden=false;const v=$("pmv");v.focus();v.select();const close=()=>{w.hidden=true;w.innerHTML=""};
  $("pmS").onclick=()=>{const n=v.value===""?null:num(v.value);close();done("save",n)};const o=$("pmO");if(o)o.onclick=()=>{const n=v.value===""?null:num(v.value);close();done("once",n)};
  $("pmC").onclick=()=>{close();done("cancel")};w.onclick=e=>{if(e.target===w){close();done("cancel")}};w.onkeydown=e=>{if(e.key==="Escape"){close();done("cancel")}}}
 
+/* 단가표 저장 시: 이미 만든 다른 현장 견적은 예전 단가를 그대로 유지 */
+function pinOthers(k,old){if(old==null||old==="")return;let c=0;for(const j of jobs){if(job&&j.id===job.id)continue;let ch=false;for(const pl of (j.plans||[])){if(pl&&pl.cq&&pl.cq[k]){pl.ov=pl.ov||{};const o=pl.ov["c:"+k]||{};if(o.p==null||o.p===""){pl.ov["c:"+k]={...o,p:old};ch=true}}}if(ch){c++;const b=JSON.parse(JSON.stringify(j));queue(()=>store.job(b))}}return c}
 let priEx={},priOpen={},venOpen=false;
 /* ================= 이벤트 ================= */
 const V=$("view");
@@ -681,10 +683,10 @@ V.addEventListener("input",e=>{const t=e.target;
   if(t.dataset.co){SET.co[t.dataset.co]=t.value;saveSet();return}if(t.dataset.pay){const[k,i,f]=t.dataset.pay.split(":");SET.pay[k][+i][+f]=f==="0"?num(t.value):t.value;saveSet();return}}});
 V.addEventListener("toggle",e=>{const t=e.target;if(t.dataset?.prc)priOpen[t.dataset.prc]=t.open;if(t.dataset?.venbox)venOpen=t.open},true);
 V.addEventListener("change",e=>{const t=e.target;
- if(view==="pri"&&t.dataset.cp){const it=catI(t.dataset.cp),nv=t.value===""?null:num(t.value);if(!it)return;if((it.p??null)===nv)return;const old=it.p;priceAsk(it,nv,false,(a,n)=>{if(a==="save"){it.p=n;saveSet();if(job)dock()}const y=scrollY;vPri();scrollTo(0,y)});return}
+ if(view==="pri"&&t.dataset.cp){const it=catI(t.dataset.cp),nv=t.value===""?null:num(t.value);if(!it)return;if((it.p??null)===nv)return;const old=it.p;priceAsk(it,nv,false,(a,n)=>{if(a==="save"){pinOthers(it.k,it.p);it.p=n;saveSet();if(job)dock()}const y=scrollY;vPri();scrollTo(0,y)});return}
  if(view==="pri"&&t.dataset.cf){SET.catF={...(SET.catF||{}),[t.dataset.cf]:1+num(t.value)/100};saveSet();if(job)dock();return}
  if(view==="con"&&t.dataset.wqi){const y=scrollY;vWork();scrollTo(0,y);return}
- if(view==="quo"&&t.dataset.ok?.startsWith("c:")&&t.dataset.of==="p"&&t.value!==""){const pl=job.plans[job.pi],k=t.dataset.ok.slice(2),it=catI(k),nv=num(t.value);if(it&&nv!==num(it.p)){priceAsk(it,nv,true,(a,n)=>{if(a==="save"){it.p=n;if(pl.ov[t.dataset.ok]){delete pl.ov[t.dataset.ok].p}saveSet();saveJob()}else if(a==="once"){pl.ov[t.dataset.ok]={...(pl.ov[t.dataset.ok]||{}),p:n}}else{if(pl.ov[t.dataset.ok])delete pl.ov[t.dataset.ok].p}saveJob();vQuo();dock()});return}}if(view==="con"&&t.dataset.mpk){for(const pi of targets()){const pl=job.plans[pi];pl.mat=pl.mat||{};if(t.checked)pl.mat[t.dataset.mpk]=1;else delete pl.mat[t.dataset.mpk]}saveJob();vCon();dock();return}if(view==="quo"&&t.dataset.ok)vQuo();if(view==="sch"&&(t.dataset.sd||t.dataset.vn||t.dataset.vt)){const y=scrollY;vSch();scrollTo(0,y)}if(view==="con"&&t.dataset.qg)vCon();
+ if(view==="quo"&&t.dataset.ok?.startsWith("c:")&&t.dataset.of==="p"&&t.value!==""){const pl=job.plans[job.pi],k=t.dataset.ok.slice(2),it=catI(k),nv=num(t.value);if(it&&nv!==num(it.p)){priceAsk(it,nv,true,(a,n)=>{if(a==="save"){pinOthers(k,it.p);it.p=n;if(pl.ov[t.dataset.ok]){delete pl.ov[t.dataset.ok].p}saveSet();saveJob()}else if(a==="once"){pl.ov[t.dataset.ok]={...(pl.ov[t.dataset.ok]||{}),p:n};saveJob()}vQuo();dock()});return}}if(view==="con"&&t.dataset.mpk){for(const pi of targets()){const pl=job.plans[pi];pl.mat=pl.mat||{};if(t.checked)pl.mat[t.dataset.mpk]=1;else delete pl.mat[t.dataset.mpk]}saveJob();vCon();dock();return}if(view==="quo"&&t.dataset.ok)vQuo();if(view==="sch"&&(t.dataset.sd||t.dataset.vn||t.dataset.vt)){const y=scrollY;vSch();scrollTo(0,y)}if(view==="con"&&t.dataset.qg)vCon();
  if(view==="pho"&&t.dataset.rg!=null){const p=curPhoto();if(!p)return;p.regions[+t.dataset.rg][t.dataset.rf]=t.value;savePhoto(p);vPho()}});
 const targets=()=>document.getElementById("allP")?.checked?[0,1,2]:[job.pi];
 V.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -694,7 +696,7 @@ V.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)re
   if(d.won){const it=catI(d.won);pl.cq[d.won]={q:defQ(it),note:""};saveJob();keep();return}
   if(d.woff){delete pl.cq[d.woff];saveJob();keep();return}
   if(d.wst){const v=pl.cq[d.wst];if(v){v.q=Math.max(0,r1(num(v.q)+num(d.d)));if(!v.q)delete pl.cq[d.wst]}saveJob();keep();return}
-  if(d.wp){const it=catI(d.wp);priceAsk(it,null,false,(a,n)=>{if(a==="save"){it.p=n;saveSet();keep()}});return}}
+  if(d.wp){const it=catI(d.wp);priceAsk(it,null,false,(a,n)=>{if(a==="save"){pinOthers(it.k,it.p);it.p=n;saveSet();keep()}});return}}
  if(d.rdel){await queue(()=>store.delPhoto(d.rdel));if(!useLocal)photos=photos.filter(x=>x.id!==d.rdel);vPho();return}
  if(d.pex!=null){priEx[d.pex]=!priEx[d.pex];priOpen[d.pex]=1;const y=scrollY;vPri();scrollTo(0,y);return}
  if(d.puse){const[gi,oi]=d.puse.split(":").map(Number),o=SET.groups[gi].opts[oi];o.p=o.ex;if(o.mp&&o.mex!=null)o.m=o.mex;saveSet();if(job)dock();const y=scrollY;vPri();scrollTo(0,y);return}
