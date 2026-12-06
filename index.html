@@ -201,8 +201,13 @@ pre,.scroll{overflow-x:auto}
 
 /* v18 넣은 항목 2초 뒤 접기 */
 .witem.wcmp{cursor:pointer}.wcph{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}
+
+/* v18.1 항상 밝은 화면: 바깥(앱 화면)이 어두운 테마를 보내도 무시 */
+:root,:root[data-theme],:root[data-theme=dark]{color-scheme:light!important}
+#topLogo{filter:none!important}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>(function(){var d=document.documentElement,f=function(){if(d.getAttribute("data-theme")!=="light")d.setAttribute("data-theme","light");if(d.style.colorScheme!=="light")d.style.colorScheme="light"};f();new MutationObserver(f).observe(d,{attributes:true,attributeFilter:["data-theme","style","class"]})})();</script>
 </head>
 <body>
 <header class="top"><div class="wrap">
