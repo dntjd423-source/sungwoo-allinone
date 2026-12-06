@@ -192,6 +192,15 @@ pre,.scroll{overflow-x:auto}
 
 /* v17.1 저장 표시 글자 길이가 바뀌어도 위쪽 칸이 움직이지 않게 */
 #sync{flex:0 0 8.5em;width:8.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;text-align:start}
+
+/* v18 필요한 공정 */
+.pgs{display:flex;flex-wrap:wrap;gap:8px}
+.pgc{border:1px solid #e3dccf;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);min-width:64px}
+.pgc.on{background:#fbf1e2;border-color:#a8582f;color:#7a3d1d;font-weight:700}
+.pgbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:9px 12px;border:1px solid #ecd9bf;border-radius:12px;background:#fdf8f0;font-size:13.5px}
+
+/* v18 넣은 항목 2초 뒤 접기 */
+.witem.wcmp{cursor:pointer}.wcph{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:6px;display:block}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -407,6 +416,9 @@ function render(){top();if(!job&&view!=="pri"&&view!=="chk"){$("view").innerHTML
 const stepper=(k,label,unit,step=1)=>`<div><label for="m_${k}">${label}</label><div class="step"><button class="sm" data-st="${k}" data-d="-${step}" aria-label="${label} 줄이기">−</button><input id="m_${k}" type="number" inputmode="decimal" data-m="${k}" value="${esc(job.m[k])}"><button class="sm" data-st="${k}" data-d="${step}" aria-label="${label} 늘리기">+</button><span class="mu">${unit}</span></div></div>`;
 function vMsr(){const m=job.m;
  $("view").innerHTML=`<div class="hcap">SUNGWOO DESIGN · SITE MEASURE</div><h1>${esc(job.apt||"새 현장")} 실측</h1><p class="lede">숫자만 채우면 수량이 견적에 자동으로 들어가요. 모르는 칸은 비워 두고 넘어가도 돼요.</p>
+ <section class="card"><h2>필요한 공정</h2><p class="mu" style="margin:0 0 8px">이 현장에서 할 공정을 먼저 고르세요. 공사 항목에는 고른 공정만 나와요. 아무것도 안 고르면 모든 공정이 나와요.</p>
+ <div class="pgs">${chartGroups().map(g=>{const on=(job.procs||[]).includes(g.n);return`<button class="pgc${on?" on":""}" data-pg2="${esc(g.n)}" aria-pressed="${on}">${on?"✓ ":""}${esc(g.n)}</button>`}).join("")}</div>
+ <div class="row" style="margin-top:8px"><button class="sm" id="pgAll">전체 선택</button><button class="sm" id="pgNone">모두 해제</button><span class="msg">${(job.procs||[]).length?`${job.procs.length}개 공정 선택됨`:"선택 안 함 · 모든 공정 표시"}</span></div></section>
  <section class="card"><h2>고객·현장</h2><div class="g g2">
   <div><label for="j_apt">아파트·현장명</label><input id="j_apt" data-j="apt" value="${esc(job.apt)}" placeholder="예: 수성 롯데캐슬더퍼스트"></div>
   <div><label for="j_addr">동·호수 / 주소</label><input id="j_addr" data-j="addr" value="${esc(job.addr)}"></div>
@@ -426,6 +438,8 @@ function vMsr(){const m=job.m;
   if(nm)job.cust=nm;if(tel)job.tel=tel;if(site)job.apt=site;const pn=py.match(/(\d+)\s*평/);if(pn&&!num(job.m.py))job.m.py=+pn[1]+(/대/.test(py)?5:0);
   job.req={py,bud,dt,tm,sc,q,how,at:new Date().toISOString()};job.m.memo=[job.m.memo,`[홈페이지 신청] 평형 ${py||"-"} · 예산 ${bud||"-"} · 희망 실측 ${dt||"-"} ${tm} · 공사 범위 ${sc||"-"} · 상담 ${how||"-"}`+(q?`\n문의: ${q}`:"")].filter(Boolean).join("\n");
   saveJob(true);vMsr();$("apm").textContent="불러왔어요. "+(pn?`평형 '${py}'은 ${job.m.py}평으로 넣었어요(실측 후 고쳐 주세요).`:"")};
+ const pgR=()=>{saveJob();const y=scrollY;vMsr();scrollTo(0,y)};document.querySelectorAll("[data-pg2]").forEach(b=>b.onclick=()=>{const n=b.dataset.pg2,P=new Set(job.procs||[]);P.has(n)?P.delete(n):P.add(n);const O=chartGroups().map(g=>g.n);job.procs=O.filter(x=>P.has(x));pgR()});
+ $("pgAll").onclick=()=>{job.procs=chartGroups().map(g=>g.n);pgR()};$("pgNone").onclick=()=>{job.procs=[];pgR()};
  mcalc();const b=$("aiSel");if(b)b.onclick=()=>{const memo=String(job.m.memo||"").trim();if(!memo){$("aim").textContent="먼저 실측 메모를 적어 주세요.";return}job.aiText=memo;saveJob();view="con";render();scrollTo(0,0);const g=$("aiGo");if(g&&!g.disabled)aiItems(g,memo)};
  $("delJob").onclick=async e=>{const x=e.currentTarget;if(x.dataset.arm!=="1"){x.dataset.arm="1";x.textContent="사진까지 모두 지워져요. 정말 삭제할까요?";return}const id=job.id;await queue(()=>store.delJob(id));jobs=jobs.filter(j=>j.id!==id);openJob([...jobs].sort((a,b)=>(b.updated||"")>(a.updated||"")?1:-1)[0]?.id)}}
 function mcalc(){const e=$("mcalc");if(!e)return;e.textContent=num(job.m.py)?`도배 ${autoQ("roll")}롤 · 도배 작업자 ${autoQ("ww")}명 · 싱크대 약 ${r1(num(job.m.py)*0.145)}m 로 계산해요.`:"공급 평수를 넣으면 도배 롤 수와 작업자 수가 자동 계산돼요."}
@@ -455,6 +469,8 @@ function setSel(pi,g,oid){const pl=job.plans[pi],s={...(pl.sel[g.id]||{})};
 
 /* ===== 견적 구성 원형 그래프 (공정 그룹은 단가표에서 줄로 추가·순서 변경) ===== */
 function chartGroups(){return String(SET.chartG||"").split(/\n/).map(x=>x.trim()).filter(Boolean).map(x=>{const[n,st,m]=x.split("|").map(y=>(y||"").trim());return{n,st:/스타일/.test(st||""),m:(m||"").split(",").map(y=>y.trim()).filter(Boolean)}}).filter(g=>g.n)}
+const grpOf=(proc,nm)=>{const G=chartGroups();return(G.find(g=>g.m.some(k=>k.startsWith("#")&&String(nm||"").includes(k.slice(1))))||G.find(g=>g.m.includes(proc)))?.n||""};
+let wAll=false;const pOn=(proc,nm)=>{if(wAll||!job?.procs?.length)return true;const g=grpOf(proc,nm);return !g||job.procs.includes(g)};
 function chartData(pi){const t=totals(pi),G=chartGroups(),sum={};
  for(const l of t.L){if(!(l.amt>0))continue;const nm=(l.name||"")+" "+(l.o?.n||"");let g=G.find(g=>g.m.some(k=>k.startsWith("#")&&nm.includes(k.slice(1))));if(!g)g=G.find(g=>g.m.includes(l.proc));const key=g?g.n:"기타 ("+(l.proc||"")+")";if(!g&&!sum[key])G.push(g={n:key,st:false,m:[]});sum[key]=(sum[key]||0)+l.amt}
  const rows=G.filter(g=>sum[g.n]>0).map(g=>({n:g.n,st:g.st,v:sum[g.n]})),tot=rows.reduce((a,r)=>a+r.v,0);return{rows,tot}}
@@ -723,7 +739,8 @@ function hpImport(src){const a=src.indexOf("const ST=["),b=a<0?-1:src.indexOf("\
 
 
 /* ================= 공사 항목 (공간 → 공정 → 수량) ================= */
-let wSp="",wPr="",wQ="",aiRes=null;
+let wSp="",wPr="",wQ="",aiRes=null,wOpen="",wT=0;
+function wArm(k){wOpen=k;clearTimeout(wT);wT=setTimeout(function f(){if(wOpen!==k||view!=="con")return;const z=$("zmod");if((z&&!z.hidden)||(isTyping()&&document.activeElement?.dataset?.wqi===k)){wT=setTimeout(f,2000);return}wOpen="";const y=scrollY;vWork();scrollTo(0,y)},2000)}
 const elecPum=()=>{const p=num(job.m.py);return !p?4:p<30?3:p<40?4:p<50?6:8};
 window.IMG_OK=window.IMG_OK||{};const IMG_OK=window.IMG_OK;
 let UIMG={};const refOf=it=>(REF[it.ps]||[]).filter(u=>!SET.refHide?.[u]);const imgOf=it=>UIMG[it.k]||refOf(it)[0]||it.img||"";const picsOf=it=>[...new Set([UIMG[it.k],...refOf(it),it.img].filter(Boolean))];
@@ -736,7 +753,7 @@ function pickPhoto(k){const it=catI(k);if(!it||!job)return;const pl=job.plans[jo
  w.innerHTML=`<div class="zmb pkb" role="dialog" aria-modal="true" aria-label="${esc(it.n)} 사진 고르기"><button class="sm zx" id="zmC" aria-label="닫기">✕</button><h2 style="margin-top:0">${esc(it.n)}</h2><p class="mu" style="margin:0 0 10px">견적에 넣을 사진을 누르세요. 안 맞는 사진은 ✕로 빼면 다음부터 안 나와요.</p>
  <div class="pkg">${L.map(u=>`<div class="pki${v.ph===u?" on":""}"><button class="pkp" data-u="${esc(u)}"><img src="${esc(u)}" alt=""></button>${(REF[it.ps]||[]).includes(u)?`<button class="pkx" data-x="${esc(u)}" aria-label="이 사진 빼기">✕</button>`:""}${v.ph===u?'<span class="wchk">선택됨</span>':""}</div>`).join("")||'<p class="mu">아직 사진이 없어요. 아래에서 올려 주세요.</p>'}</div>
  <div class="row"><button class="sm" id="pkU">📷 내 사진 올리기</button>${v.ph?'<button class="sm" id="pkN">사진 선택 안 함</button>':""}${hid?`<button class="sm" id="pkR">뺀 사진 ${hid}장 되돌리기</button>`:""}</div></div>`;
- w.hidden=false;const c=()=>{w.hidden=true;w.innerHTML="";const y=scrollY;vWork();scrollTo(0,y);dock()};$("zmC").onclick=c;w.onclick=e=>{if(e.target===w)c()};w.onkeydown=e=>{if(e.key==="Escape")c()};
+ w.hidden=false;const c=()=>{w.hidden=true;w.innerHTML="";wArm(k);const y=scrollY;vWork();scrollTo(0,y);dock()};$("zmC").onclick=c;w.onclick=e=>{if(e.target===w)c()};w.onkeydown=e=>{if(e.key==="Escape")c()};
  w.querySelectorAll("[data-u]").forEach(b=>b.onclick=()=>{v.ph=b.dataset.u;saveJob();c()});
  w.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{SET.refHide={...(SET.refHide||{}),[b.dataset.x]:1};if(v.ph===b.dataset.x)delete v.ph;saveSet();saveJob();pickPhoto(k)});
  const n=$("pkN");if(n)n.onclick=()=>{delete v.ph;saveJob();c()};const r=$("pkR");if(r)r.onclick=()=>{const H={...(SET.refHide||{})};(REF[it.ps]||[]).forEach(u=>delete H[u]);SET.refHide=H;saveSet();pickPhoto(k)};
@@ -753,8 +770,8 @@ function wExtra(pl,PRS){const X=(pl.extra||[]).filter(x=>!wPr||x.proc===wPr);
  <div class="wxf">${wPr?"":`<select id="wxP" aria-label="공정">${PRS.map(p=>`<option>${esc(p)}</option>`).join("")}</select>`}<select id="wxK" aria-label="종류"><option>기타</option><option>협의</option></select><input id="wxN" placeholder="내용 (예: 베란다 선반 추가)"><input id="wxA" type="number" inputmode="numeric" placeholder="금액 (원) · 비우면 협의"><button class="sm p" id="wxGo">+ 추가</button></div></section>`}
 let hpOpen=true;
 function hpCard(pl){const S=SET.hp||[],py=hpPy(),bath=num(job.m.bath),sm=hpSum(pl),hi=!!pl.hpHi,np=hpPicks(pl).length;
- const row=(s,si)=>{const c=pl.hp?.[s.g]||{},isB=hpU(s,s.o[0])==="b";if(isB&&!bath)return"";const P=hpPicks(pl).filter(x=>x.si===si),v=P.reduce((a,x)=>a+x.a[hi?1:0],0);
-  return`${HPSEC[s.g]?`<h4 class="hph">${esc(HPSEC[s.g])}</h4>`:""}<div class="hpr${P.length?" on":""}"><b class="hpn">${esc(s.g)}${s.multi||isB?'<small>여러 개</small>':""}</b><div class="hpo">${s.o.map((o,k)=>{const on=k in c,per=hpU(s,o)==="b"||o[7];return`<button class="hpc${on?" on":""}" data-hs="${si}" data-hj="${k}" aria-pressed="${on}" title="${esc(o[3]||"")}">${esc(o[0])}<small>${s.none===k?"추가 없음":esc(hpLab(s,o))}</small></button>${on&&per&&s.none!==k?`<span class="hpq"><button data-hq="${si}:${k}" data-d="-1" aria-label="${esc(o[0])} 수량 빼기">−</button><b>${esc(c[k]||1)}</b><button data-hq="${si}:${k}" data-d="1" aria-label="${esc(o[0])} 수량 더하기">+</button></span>`:""}`}).join("")}</div><span class="hpa">${P.length?(v?hpMan(v)+"만원":"기본 포함"):""}</span></div>`};
+ let sec="",secShown="";const row=(s,si)=>{if(HPSEC[s.g])sec=HPSEC[s.g];const c=pl.hp?.[s.g]||{},isB=hpU(s,s.o[0])==="b";if(isB&&!bath)return"";if(!pOn(HPP[s.g]||(isB?"욕실":s.c),s.g)&&!Object.keys(c).length)return"";const hd=sec!==secShown?(secShown=sec,`<h4 class="hph">${esc(sec)}</h4>`):"";const P=hpPicks(pl).filter(x=>x.si===si),v=P.reduce((a,x)=>a+x.a[hi?1:0],0);
+  return`${hd}<div class="hpr${P.length?" on":""}"><b class="hpn">${esc(s.g)}${s.multi||isB?'<small>여러 개</small>':""}</b><div class="hpo">${s.o.map((o,k)=>{const on=k in c,per=hpU(s,o)==="b"||o[7];return`<button class="hpc${on?" on":""}" data-hs="${si}" data-hj="${k}" aria-pressed="${on}" title="${esc(o[3]||"")}">${esc(o[0])}<small>${s.none===k?"추가 없음":esc(hpLab(s,o))}</small></button>${on&&per&&s.none!==k?`<span class="hpq"><button data-hq="${si}:${k}" data-d="-1" aria-label="${esc(o[0])} 수량 빼기">−</button><b>${esc(c[k]||1)}</b><button data-hq="${si}:${k}" data-d="1" aria-label="${esc(o[0])} 수량 더하기">+</button></span>`:""}`}).join("")}</div><span class="hpa">${P.length?(v?hpMan(v)+"만원":"기본 포함"):""}</span></div>`};
  return`<details class="card hpc0" id="hpBox"${hpOpen?" open":""}><summary><h2 style="display:inline;margin:0">간편 견적 <small class="mu" style="font-weight:400;font-size:13px">홈페이지 간편 견적과 같은 금액</small></h2></summary>
  <div class="hpm"><label>공급 평수 <input type="number" step="0.1" min="0" inputmode="decimal" data-hpm="py" value="${esc(job.m.py)}" placeholder="평"></label><label>욕실 <input type="number" min="0" max="9" inputmode="numeric" data-hpm="bath" value="${esc(job.m.bath)}"></label>
  <button class="sm" id="hpDef">홈페이지 기본 선택으로 채우기</button>${np?'<button class="sm x" id="hpClr">간편 견적 모두 지우기</button>':""}<label class="hpk"><input type="checkbox" id="hpHi"${hi?" checked":""}>견적서에 최대 금액 쓰기</label></div>
@@ -771,10 +788,11 @@ function hpClick(d,pl){const S=SET.hp||[];pl.hp=pl.hp||{};
  return false}
 function hpDefaults(pl){pl.hp={};(SET.hp||[]).forEach(s=>{if(s.multi||s.skip||s.u==="b")return;pl.hp[s.g]={[s.d||0]:1}})}
 function vWork(){const pl=job.plans[job.pi];pl.cq=pl.cq||{};const C=SET.cat||[];
- const inSp=C.filter(x=>!wSp||x.s===wSp),PRS=[...new Set(inSp.map(x=>x.c))],L=inSp.filter(x=>(!wPr||x.c===wPr)&&(!wQ||(x.n+x.m+x.k).toLowerCase().includes(wQ.toLowerCase())));
+ const inSp=C.filter(x=>(!wSp||x.s===wSp)&&pOn(x.c,x.n)),PRS=[...new Set(inSp.map(x=>x.c))],L=inSp.filter(x=>(!wPr||x.c===wPr)&&(!wQ||(x.n+x.m+x.k).toLowerCase().includes(wQ.toLowerCase())));
  const t=totals(job.pi),sel=t.L.filter(l=>l.cat||l.waste);
  const cnt=(f)=>Object.keys(pl.cq).map(catI).filter(x=>x&&f(x)).length;
  $("view").innerHTML=`<div class="hcap">SUNGWOO DESIGN · WORK ITEMS</div><h1>공사 항목</h1><p class="lede">공간과 공정을 누르고 수량을 넣으면 금액이 바로 나와요. 치수를 글로 적으면 AI가 항목과 수량으로 바꿔 줘요.</p>
+ ${job.procs?.length?`<div class="pgbar">${wAll?"모든 공정을 보고 있어요.":`실측에서 고른 공정 ${job.procs.length}개만 보여요: ${job.procs.map(esc).join(" · ")}`} <button class="sm" id="wAllB">${wAll?"고른 공정만 보기":"모든 공정 보기"}</button><button class="sm" data-go="msr">공정 다시 고르기</button></div>`:""}
  ${hpCard(pl)}
  <section class="card"><h2>글로 적기 (AI)</h2><textarea id="aiT" placeholder="예: 욕실 2개 기본철거, 300×600 타일 덧방&#10;주방 5.2m 싱크대 교체, 키큰장·냉장고장&#10;창호 전체 이중창 6틀, 거실 확장 + 단열&#10;베란다 바닥 타일 덧방 8㎡">${esc(job.aiText||"")}</textarea>
  <div class="row"><button class="a" id="aiGo" ${sample?"":"disabled"}>AI로 항목 넣기</button><span class="msg" id="aiM">${sample?"평수 "+esc(job.m.py||"?")+"평 · 욕실 "+esc(job.m.bath)+"칸 기준으로 계산해요.":"이 화면에서는 AI를 쓸 수 없어요. 아래에서 직접 골라 주세요."}</span></div>
@@ -783,7 +801,7 @@ function vWork(){const pl=job.plans[job.pi];pl.cq=pl.cq||{};const C=SET.cat||[];
  <div class="card"><div class="chips" style="margin-top:0">${["",...SPACES].map(x=>`<button class="chip" aria-pressed="${wSp===x}" data-wsp="${esc(x)}">${x||"모든 공간"}<small>${cnt(i=>!x||i.s===x)?cnt(i=>!x||i.s===x)+"개 선택":" "}</small></button>`).join("")}</div>
  <div class="chips">${["",...PRS].map(x=>`<button class="chip pchip" aria-pressed="${wPr===x}" data-wpr="${esc(x)}">${x?`<span class="psc" style="--c:${pcol(x)}">${esc(x)}</span>`:"모든 공정"}<small>${cnt(i=>(!wSp||i.s===wSp)&&(!x||i.c===x))?cnt(i=>(!wSp||i.s===wSp)&&(!x||i.c===x))+"개 선택":" "}</small></button>`).join("")}</div>
  <input type="search" id="wq" placeholder="항목 이름으로 찾기 (예: 키큰장, 확장, 300)" value="${esc(wQ)}" style="margin-top:10px"></div>
- ${`${wPr?`<div class="wbar"><button class="sm" data-wpr="">← 공종 전체</button><span class="psc" style="--c:${pcol(wPr)}">${esc(wPr)}</span><span class="mu">${L.length}개 항목</span></div>`:""}${wGroups(L).map(([gn,GL])=>`${gn?`<h3 class="wgh">${esc(gn)} <small>${GL.length}</small></h3>`:""}<div class="wlist">${GL.map((it,ix)=>{const v=pl.cq[it.k],on=!!v,pn=it.p==null||it.p==="",q=v?num(v.q):0;const im=on?(v.ph&&picsOf(it).includes(v.ph)?v.ph:imgOf(it)):"",np=picsOf(it).length;return`<div class="witem${on?" on":""}${im?" wph":""}" style="--i:${ix}"><div class="wh"><span class="psc" style="--c:${pcol(it.c)}">${esc(it.c)}</span><span class="mu">${esc(it.s)}</span>${it.sw?'<span class="swt">성우 추가</span>':""}</div>
+ ${`${wPr?`<div class="wbar"><button class="sm" data-wpr="">← 공종 전체</button><span class="psc" style="--c:${pcol(wPr)}">${esc(wPr)}</span><span class="mu">${L.length}개 항목</span></div>`:""}${wGroups(L).map(([gn,GL])=>`${gn?`<h3 class="wgh">${esc(gn)} <small>${GL.length}</small></h3>`:""}<div class="wlist">${GL.map((it,ix)=>{const v=pl.cq[it.k],on=!!v,pn=it.p==null||it.p==="",q=v?num(v.q):0;if(on&&wOpen!==it.k){const ph=v.ph&&picsOf(it).includes(v.ph)?v.ph:"";return`<div class="witem on wcmp${ph?" wph":""}" data-wopen="${esc(it.k)}" role="button" tabindex="0" aria-label="${esc(it.n)} 수량 고치기"><div class="wh"><span class="psc" style="--c:${pcol(it.c)}">${esc(it.c)}</span><span class="mu">${esc(it.s)}</span></div>${ph?`<div class="wimw"><img class="wcph" src="${esc(ph)}" alt=""></div>`:""}<b class="wn">✓ ${esc(it.n)}</b><div class="wf"><span class="wpt">${v.q===""||v.q==null?"수량 미정":esc(r1(q))+" "+esc(it.u)}</span><b class="wa">${pn?"미정":won(q*num(it.p))+"원"}</b></div></div>`}const im=on?(v.ph&&picsOf(it).includes(v.ph)?v.ph:imgOf(it)):"",np=picsOf(it).length;return`<div class="witem${on?" on":""}${im?" wph":""}" style="--i:${ix}"><div class="wh"><span class="psc" style="--c:${pcol(it.c)}">${esc(it.c)}</span><span class="mu">${esc(it.s)}</span>${it.sw?'<span class="swt">성우 추가</span>':""}</div>
   ${im&&IMG_OK[im]!==false?`<div class="wimw"><button class="wimg" ${on?`data-pick="${esc(it.k)}" aria-label="${esc(it.n)} 사진 고르기"`:`data-won="${esc(it.k)}" aria-label="${esc(it.n)} 넣기"`}><img src="${esc(im)}" alt="" loading="lazy" onerror="IMG_OK[this.getAttribute('src')]=false;this.closest('.wimw').remove()">${on?`<span class="wchk">사진 고르기${np>1?" · "+np+"장":""}</span>`:""}</button><button class="wzb" data-zoom="${esc(it.k)}" aria-label="${esc(it.n)} 크게 보기·사진 바꾸기">⤢</button></div>`:""}<b class="wn">${esc(it.n)}</b>${it.m?`<p class="wm">${esc(it.m)}</p>`:""}
   <div class="wf"><span class="wpt">${pn?"금액 미정":won(it.p)+"원"} / ${esc(it.u)}</span>
   ${on?`<div class="step"><button class="sm" data-wst="${esc(it.k)}" data-d="-1" aria-label="빼기">−</button><input type="number" min="0" step="any" inputmode="decimal" aria-label="${esc(it.n)} 수량" data-wqi="${esc(it.k)}" value="${esc(v.q)}"><button class="sm" data-wst="${esc(it.k)}" data-d="1" aria-label="더하기">+</button></div><b class="wa">${pn?"미정":won(q*num(it.p))+"원"}</b><button class="sm" data-pick="${esc(it.k)}" title="사진 고르기">📷${np?" "+np:""}</button><button class="sm x" data-woff="${esc(it.k)}">빼기</button>`:`<button class="sm p" data-won="${esc(it.k)}">+ 넣기</button>`}</div></div>`}).join("")}</div>`).join("")||`<p class="empty">조건에 맞는 항목이 없어요.</p>`}`}${wExtra(pl,PRS)}
@@ -795,6 +813,8 @@ function vWork(){const pl=job.plans[job.pi];pl.cq=pl.cq||{};const C=SET.cat||[];
  const no=$("aiNo");if(no)no.onclick=()=>{aiRes=null;vWork()};
   const xg=$("wxGo");if(xg)xg.onclick=()=>{const k=$("wxK").value,n=$("wxN").value.trim(),a=$("wxA").value,pr=wPr||$("wxP")?.value||"기타";pl.extra=pl.extra||[];pl.extra.push({id:uid("x"),n:k+" · "+(n||(k==="협의"?"별도 협의":"기타")),u:"식",q:1,p:a===""?"":num(a),proc:pr});saveJob();const y=scrollY;vWork();scrollTo(0,y);dock()};
   document.querySelectorAll("[data-wxdel]").forEach(b=>b.onclick=e=>{e.stopPropagation();pl.extra=(pl.extra||[]).filter(x=>x.id!==b.dataset.wxdel);saveJob();const y=scrollY;vWork();scrollTo(0,y);dock()})
+  document.querySelectorAll("[data-wopen]").forEach(r=>{const go=()=>{wArm(r.dataset.wopen);const y=scrollY;vWork();scrollTo(0,y)};r.onclick=go;r.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();go()}}});
+  const wab=$("wAllB");if(wab)wab.onclick=e=>{e.stopPropagation();wAll=!wAll;wPr="";const y=scrollY;vWork();scrollTo(0,y)};
   const hb=$("hpBox");if(hb)hb.ontoggle=()=>{hpOpen=hb.open};
   const keepW=()=>{const y=scrollY;vWork();scrollTo(0,y);dock()};
   hb&&hb.querySelectorAll("[data-hs],[data-hq]").forEach(b=>b.onclick=e=>{e.stopPropagation();if(hpClick(b.dataset,pl)){saveJob();keepW()}});
@@ -846,7 +866,7 @@ V.addEventListener("input",e=>{const t=e.target;
   if(t.dataset.pn!=null){pl.n=t.value;saveJob();dock();return}if(t.dataset.pd!=null){pl.disc=num(t.value);saveJob();dock();return}
   if(t.dataset.x){const x=(pl.extra||[]).find(y=>y.id===t.dataset.x);if(x){x[t.dataset.xf]=t.value;saveJob();dock()}return}}
  if(view==="pho"&&t.dataset.rpn){const x=photos.find(y=>y.id===t.dataset.rpn);if(x){x.note=t.value;clearTimeout(x._t);x._t=setTimeout(()=>{const b={...x};delete b._t;queue(()=>store.photo(b))},700)}return}
- if(view==="con"&&t.dataset.wqi&&job){const pl=job.plans[job.pi];const v=pl.cq[t.dataset.wqi];if(v){v.q=t.value;saveJob();dock()}return}
+ if(view==="con"&&t.dataset.wqi&&job){wArm(t.dataset.wqi);const pl=job.plans[job.pi];const v=pl.cq[t.dataset.wqi];if(v){v.q=t.value;saveJob();dock()}return}
  if(view==="sch"&&(t.dataset.vn||t.dataset.vt)){const k=t.dataset.vn||t.dataset.vt;job.sch.ven=job.sch.ven||{};job.sch.ven[k]={...ven(k),...(job.sch.ven[k]||{}),[t.dataset.vn?"n":"t"]:t.value};saveJob();return}
  if(view==="sch"&&t.dataset.sd){job.sch.days={...(job.sch.days||{}),[t.dataset.sd]:t.value};saveJob();return}
  if(view==="pri"&&t.dataset.hpp){const[si,k,ix]=t.dataset.hpp.split(":").map(Number),o=SET.hp?.[si]?.o?.[k];if(!o)return;if(ix===1)o[1]=num(t.value);else o[2]=t.value===""?0:num(t.value);saveSet();if(job)dock();return}
@@ -868,10 +888,10 @@ V.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)re
  if(b.id==="chartGD"){SET.chartG=DEF_SETTINGS().chartG;saveSet();vPri();return}
  if(view==="con"&&job){const pl=job.plans[job.pi];pl.cq=pl.cq||{};const keep=()=>{const y=scrollY;vWork();scrollTo(0,y);dock()};
   if(d.wsp!=null){wSp=d.wsp;wPr="";vWork();return}if(d.wpr!=null){wPr=d.wpr;vWork();return}
-  if(d.won){const it=catI(d.won);pl.cq[d.won]={q:defQ(it),note:""};saveJob();keep();return}
+  if(d.won){const it=catI(d.won);pl.cq[d.won]={q:defQ(it),note:""};wArm(d.won);saveJob();keep();return}
   if(d.woff){delete pl.cq[d.woff];saveJob();keep();return}
-  if(d.wst){const v=pl.cq[d.wst];if(v){v.q=Math.max(0,r1(num(v.q)+num(d.d)));if(!v.q)delete pl.cq[d.wst]}saveJob();keep();return}
-  if(d.pick){pickPhoto(d.pick);return}
+  if(d.wst){wArm(d.wst);const v=pl.cq[d.wst];if(v){v.q=Math.max(0,r1(num(v.q)+num(d.d)));if(!v.q)delete pl.cq[d.wst]}saveJob();keep();return}
+  if(d.pick){wArm(d.pick);pickPhoto(d.pick);return}
   if(d.zoom){const it=catI(d.zoom);if(it)zoomItem(it);return}if(d.wp){const it=catI(d.wp);priceAsk(it,null,false,(a,n)=>{if(a==="save"){pinOthers(it.k,it.p);it.p=n;saveSet();keep()}});return}}
  if(d.rdel){await queue(()=>store.delPhoto(d.rdel));if(!useLocal)photos=photos.filter(x=>x.id!==d.rdel);vPho();return}
  if(d.pex!=null){priEx[d.pex]=!priEx[d.pex];priOpen[d.pex]=1;const y=scrollY;vPri();scrollTo(0,y);return}
