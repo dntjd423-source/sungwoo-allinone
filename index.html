@@ -5,91 +5,97 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>성우디자인 올인원 상담</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+KR:wght@500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 성우디자인 현장 수첩. 고객 앞 태블릿에서 빠르고 단정하게.
    IDEA: 실측지 → 상담 선택 → 견적서 → 계약서 → 공정표가 한 장의 흐름으로 넘어가는 현장 서류철.
    PICTURE: 하단에 늘 떠 있는 3안 합계 막대와 사진 위 시공 후 예상 이미지.
-   COLOUR and TYPE: 홈페이지 그대로. 크림 바탕, 짙은 갈색 잉크, 테라코타 강조. Gowun Batang 제목 + Gowun Dodum 본문.
+   COLOUR and TYPE: 관리자 도구 총괄관리·일정표 그대로(v5). 크림 바탕, 짙은 녹색 버튼, 금색 강조. Noto Serif KR 제목 + Pretendard 본문.
    LAYOUT: 상단 현장 선택 + 단계 탭, 본문 카드, 하단 고정 합계. */
 :root{color-scheme:light dark;
---bg:light-dark(#f7f3ec,#1b1916);--paper:light-dark(#fffdf9,#24211d);--ink:light-dark(#2d2924,#f1ece4);--sub:light-dark(#7d7266,#aa9f92);
---line:light-dark(#e6ddd0,#3b362f);--acc:light-dark(#a8582f,#e08a5c);--soft:light-dark(#f1eadf,#2c2823);--ok:light-dark(#3f6b4c,#7fbf8f)}
+--bg:light-dark(#f3f0e9,#121311);--paper:light-dark(#fffdf9,#1b1c19);--ink:light-dark(#26231e,#ece8de);--sub:light-dark(#8b8473,#9b9686);
+--line:light-dark(#e6e0d3,#2d2e29);--acc:light-dark(#a98a52,#c8a96a);--soft:light-dark(#efe9db,#2a2b26);--ok:light-dark(#3f6b4c,#7fbf8f);
+--pri:light-dark(#2c3a33,#c8a96a);--prit:light-dark(#f6f1e4,#1a1814);--inp:light-dark(#faf7f0,#151613);--ttl:light-dark(#2c3a33,#e8dfc8);--late:light-dark(#c0463f,#ff7b72);
+--shd:0 1px 2px rgba(38,35,30,.04),0 10px 28px rgba(38,35,30,.06);--hf:"Noto Serif KR","Nanum Myeongjo",Batang,serif;--bf:Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--shd:none}:root:not([data-theme=light]) #topLogo{filter:invert(1) hue-rotate(180deg)}}:root[data-theme=dark]{--shd:none}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;padding-bottom:96px}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--bf);overflow-x:clip;padding-bottom:96px}
 .wrap{max-width:1180px;margin:0 auto;padding:0 max(3vw,12px)}
 .top{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .tb{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:10px 0 8px}
-.logo{font:700 22px "Gowun Batang",serif;white-space:nowrap;margin-inline-end:4px}
+.logo{font:600 20px var(--hf);color:var(--ttl);letter-spacing:.04em;white-space:nowrap;margin-inline-end:4px}
 .tb select{flex:1 1 200px;width:auto}
 .steps{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
-.steps button{flex:none;border:0;background:var(--soft);color:var(--sub);border-radius:99px;min-height:40px;padding:0 16px;font-weight:400}
-.steps button[aria-selected=true]{background:var(--ink);color:var(--bg)}
+.steps button{flex:none;border:1px solid transparent;background:transparent;color:var(--sub);border-radius:10px;min-height:42px;padding:0 16px;font-weight:600}
+.steps button[aria-selected=true]{background:var(--pri);color:var(--prit);box-shadow:0 2px 6px rgba(44,58,51,.18)}
 .steps .sep{flex:none;width:1px;background:var(--line);margin:6px 4px}
-h1{font:700 clamp(26px,3.6vw,40px)/1.15 "Gowun Batang",serif;margin:22px 0 4px;text-wrap:balance}
-h2{font:700 20px/1.3 "Gowun Batang",serif;margin:0 0 10px}
+h1{font:800 clamp(24px,3.2vw,30px)/1.2 var(--bf);letter-spacing:-.03em;color:var(--ttl);margin:4px 0 4px;text-wrap:balance}
+.hcap{font:700 10.5px/1 system-ui,sans-serif;letter-spacing:.32em;color:var(--acc);margin:24px 0 8px;text-transform:uppercase}
+h2{font:600 17px/1.35 var(--hf);color:var(--ttl);letter-spacing:.02em;margin:0 0 10px}
 h3{font-size:16px;margin:0 0 4px}
 .lede{color:var(--sub);margin:0 0 16px}
-.card{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--shd)}
 label{display:block;font-size:13px;color:var(--sub);margin:8px 0 3px}
 input,select,textarea,button{font:inherit;font-size:16px;color:var(--ink)}
-input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg)}
+input,select,textarea{width:100%;min-height:44px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--inp)}
 textarea{min-height:84px;resize:vertical}
 input[type=number],.num{text-align:right;font-variant-numeric:tabular-nums}
 input[type=checkbox]{width:20px;min-height:20px;vertical-align:middle;margin:0 6px 0 0;accent-color:var(--acc)}
-button{min-height:44px;padding:0 14px;border-radius:6px;border:1px solid var(--ink);background:transparent;cursor:pointer;white-space:nowrap}
-button.p{background:var(--ink);color:var(--bg)}button.a{background:var(--acc);border-color:var(--acc);color:#fff}
+button{min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);cursor:pointer;white-space:nowrap;font-weight:600}
+button.p{background:var(--pri);border-color:var(--pri);color:var(--prit);box-shadow:0 2px 6px rgba(44,58,51,.18)}button.a{background:var(--pri);border-color:var(--pri);color:var(--prit);box-shadow:0 2px 6px rgba(44,58,51,.18)}
 button.sm{min-height:36px;padding:0 10px;font-size:14px;border-color:var(--line)}
-button.x{color:var(--acc)}button:disabled{opacity:.45;cursor:default}
+button.x{color:var(--late)}button:disabled{opacity:.45;cursor:default}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .g{display:grid;gap:0 12px}.g2{grid-template-columns:repeat(2,minmax(0,1fr))}.g3{grid-template-columns:repeat(3,minmax(0,1fr))}.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
-.mu{color:var(--sub);font-size:13px}.msg{font-size:13px;color:var(--sub);margin:6px 0 0;white-space:pre-wrap}.err{color:var(--acc)}
+.mu{color:var(--sub);font-size:13px}.msg{font-size:13px;color:var(--sub);margin:6px 0 0;white-space:pre-wrap}.err{color:var(--late)}
 .step{display:flex;align-items:center;gap:8px}.step input{text-align:center;max-width:76px}
 .step button{min-width:44px;padding:0}
-.sec{font:700 15px "Gowun Batang",serif;color:var(--acc);margin:22px 0 8px;letter-spacing:.02em}
-.grp{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:8px}
+.sec{font:700 11px/1 system-ui,sans-serif;color:var(--acc);margin:24px 0 10px;letter-spacing:.28em}
+.grp{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin-bottom:8px;box-shadow:var(--shd)}
 .gh{display:flex;justify-content:space-between;gap:8px;align-items:baseline}
 .gh b{font-size:16px}.gh span{font-size:14px;color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.chip{min-height:44px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;text-align:start;white-space:normal;line-height:1.3}
+.chip{min-height:44px;border:1px solid var(--line);background:var(--inp);border-radius:10px;font-weight:600;padding:6px 12px;text-align:start;white-space:normal;line-height:1.3}
 .chip small{display:block;font-size:12px;color:var(--sub)}
-.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip[aria-pressed=true] small{color:inherit;opacity:.75}
+.chip[aria-pressed=true]{background:var(--pri);color:var(--prit);border-color:var(--pri)}.chip[aria-pressed=true] small{color:inherit;opacity:.75}
 .qty{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:8px;font-size:14px}
 .qty label{display:flex;align-items:center;gap:6px;margin:0;color:var(--ink)}.qty input{width:84px;min-height:36px;padding:4px 8px}
 .plans{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap}
-.plans button{flex:1 1 140px;min-height:52px;border-color:var(--line);background:var(--paper);text-align:start;line-height:1.25;white-space:normal}
+.plans button{flex:1 1 140px;min-height:52px;border-radius:14px;border-color:var(--line);background:var(--paper);box-shadow:var(--shd);text-align:start;line-height:1.25;white-space:normal}
 .plans button b{display:block;font-size:13px;font-weight:400;color:var(--sub)}
 .plans button[aria-pressed=true]{border:2px solid var(--acc)}
-.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:var(--ink);color:var(--bg)}
+.ktabs{display:flex;gap:4px;background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:5px;margin-bottom:12px;box-shadow:var(--shd)}.ktabs button{flex:1;border:0;background:transparent;color:var(--sub);box-shadow:none}.ktabs button[aria-pressed=true]{background:var(--pri);color:var(--prit);box-shadow:0 2px 6px rgba(44,58,51,.18)}
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#2c3a33;color:#f6f1e4}
 .dock .wrap{display:flex;gap:10px;align-items:center;min-height:72px;flex-wrap:wrap;padding-block:8px}
 .dock .t{display:flex;gap:16px;flex:1 1 300px;flex-wrap:wrap}
 .dock .t div{font-size:12px;opacity:.75;line-height:1.2}.dock .t b{display:block;font-size:19px;opacity:1;font-variant-numeric:tabular-nums;white-space:nowrap}
-.dock .t .on{opacity:1}.dock .t .on b{color:#f3b38d}
-.dock button{border-color:var(--bg);color:var(--bg)}.dock button.a{background:var(--acc);border-color:var(--acc)}
+.dock .t .on{opacity:1}.dock .t .on b{color:#e3d2a2}
+.dock button{border-color:#cdbf97;color:#f6f1e4;background:transparent}.dock button.a{background:#a98a52;border-color:#a98a52;color:#fff}
 .timer{font-size:13px;opacity:.8;white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-size:15px}
-th{text-align:start;font-size:13px;font-weight:400;color:var(--sub);border-bottom:1px solid var(--ink);padding:6px}
+th{text-align:start;font-size:12.5px;font-weight:600;color:#6a6250;background:#efe9db;border-bottom:1px solid var(--line);padding:8px 6px}
 td{border-bottom:1px solid var(--line);padding:7px 6px;vertical-align:middle}
 td input{min-height:36px;padding:4px 8px}
-.doc{background:#fffdf9;color:#2d2924;border-radius:10px;border:1px solid var(--line);padding:clamp(16px,4vw,44px)}
-.doc h2{font-size:30px;text-align:center;letter-spacing:.4em;border-bottom:3px double #2d2924;padding-bottom:10px;margin-bottom:16px}
+.doc{background:#fff;color:#1f2a25;border-radius:12px;border:1px solid #ece7db;box-shadow:var(--shd);padding:clamp(16px,4vw,44px)}
+.doc h2{font:600 28px var(--hf);color:#2c3a33;text-align:center;letter-spacing:.4em;border-bottom:3px double #2c3a33;padding-bottom:10px;margin-bottom:16px}
 .doc th{color:#7d7266;border-color:#2d2924}.doc td{border-color:#e6ddd0}
 .doc .mu{color:#7d7266}
 .meta{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px 24px;margin-bottom:14px}
-.big{font:700 22px "Gowun Batang",serif;margin:6px 0 14px}
+.big{font:800 24px var(--bf);color:#1f2a25;letter-spacing:-.02em;margin:6px 0 14px}
 .tot td{font-weight:700;border-top:2px solid #2d2924;font-size:17px}
 .sig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
 .pad{border:1px dashed #b9ad9d;border-radius:8px;background:#fff;touch-action:none;width:100%;height:150px;display:block}
 .sigimg{width:100%;max-height:150px;object-fit:contain;border-bottom:1px solid #2d2924}
-.stamp{display:inline-block;border:2px solid var(--acc);color:var(--acc);padding:2px 10px;border-radius:6px;font-weight:700}
+.stamp{display:inline-block;border:2px solid var(--late);color:var(--late);padding:2px 10px;border-radius:6px;font-weight:700}
 .gantt{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:4px 10px;align-items:center;font-size:14px}
 .gbar{position:relative;height:26px;background:var(--soft);border-radius:4px}
-.gbar i{position:absolute;top:0;bottom:0;background:var(--acc);border-radius:4px;color:#fff;font-style:normal;font-size:12px;padding:0 6px;line-height:26px;white-space:nowrap;overflow:hidden}
+.gbar i{position:absolute;top:0;bottom:0;background:var(--pri);border-radius:4px;color:#fff;font-style:normal;font-size:12px;padding:0 6px;line-height:26px;white-space:nowrap;overflow:hidden}
 .kcap{font-size:10.5px;font-weight:700;letter-spacing:.32em;color:#a98a52;margin-bottom:8px;font-family:system-ui,sans-serif}
 .kth{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;padding:0 2px 18px;flex-wrap:wrap}
-.kth h2{margin:0;font:800 27px/1.2 "Gowun Dodum",system-ui,sans-serif;color:#1f2a25;letter-spacing:-.03em;text-align:start;border:0;padding:0}
+.kth h2{margin:0;font:800 27px/1.2 var(--bf);color:#1f2a25;letter-spacing:-.03em;text-align:start;border:0;padding:0}
 .ksub{margin-top:7px;font-size:13px;color:#857d6c;display:flex;gap:10px;align-items:center;flex-wrap:wrap}.ksub b{width:3px;height:3px;border-radius:50%;background:#c9bc9c}
 .klogo{height:52px;width:auto;max-width:42%;object-fit:contain}
 .sheet{background:#fff;color:#1f2a25;border-radius:12px;border:1px solid #ece7db;padding:clamp(16px,3.5vw,32px)}
@@ -308,13 +314,13 @@ $("steps").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 $("next").addEventListener("click",()=>{if(view==="quo"){job.chosen=job.pi;job.status="계약 진행";saveJob()}view={msr:"con",con:"quo",quo:"ctr",ctr:"sch"}[view]||view;render();scrollTo(0,0)});
 $("jobSel").addEventListener("change",e=>openJob(e.target.value));
 $("newJob").addEventListener("click",()=>{const j=newJob();jobs.push(j);view="msr";openJob(j.id,j);saveJob(true)});
-function render(){top();if(!job&&view!=="pri"){$("view").innerHTML=`<h1>실측부터 계약까지, 한 번에</h1><p class="lede">"새 현장"을 누르고 고객 집에서 바로 시작하세요. 실측 → 상담 → 견적서 → 계약서 → 공정표가 이어집니다.</p><div class="card empty"><button class="a" id="go1">새 현장 시작</button></div>`;$("go1").onclick=()=>$("newJob").click();return}
+function render(){top();if(!job&&view!=="pri"){$("view").innerHTML=`<div class="hcap">SUNGWOO DESIGN · ALL-IN-ONE CONSULTING</div><h1>실측부터 계약까지, 한 번에</h1><p class="lede">"새 현장"을 누르고 고객 집에서 바로 시작하세요. 실측 → 상담 → 견적서 → 계약서 → 공정표가 이어집니다.</p><div class="card empty"><button class="a" id="go1">새 현장 시작</button></div>`;$("go1").onclick=()=>$("newJob").click();return}
  ({msr:vMsr,con:vCon,quo:vQuo,ctr:vCtr,sch:vSch,pho:vPho,pri:vPri})[view]()}
 
 /* ================= ① 실측 ================= */
 const stepper=(k,label,unit,step=1)=>`<div><label for="m_${k}">${label}</label><div class="step"><button class="sm" data-st="${k}" data-d="-${step}" aria-label="${label} 줄이기">−</button><input id="m_${k}" type="number" inputmode="decimal" data-m="${k}" value="${esc(job.m[k])}"><button class="sm" data-st="${k}" data-d="${step}" aria-label="${label} 늘리기">+</button><span class="mu">${unit}</span></div></div>`;
 function vMsr(){const m=job.m;
- $("view").innerHTML=`<h1>${esc(job.apt||"새 현장")} 실측</h1><p class="lede">숫자만 채우면 수량이 견적에 자동으로 들어가요. 모르는 칸은 비워 두고 넘어가도 돼요.</p>
+ $("view").innerHTML=`<div class="hcap">SUNGWOO DESIGN · SITE MEASURE</div><h1>${esc(job.apt||"새 현장")} 실측</h1><p class="lede">숫자만 채우면 수량이 견적에 자동으로 들어가요. 모르는 칸은 비워 두고 넘어가도 돼요.</p>
  <section class="card"><h2>고객·현장</h2><div class="g g2">
   <div><label for="j_apt">아파트·현장명</label><input id="j_apt" data-j="apt" value="${esc(job.apt)}" placeholder="예: 수성 롯데캐슬더퍼스트"></div>
   <div><label for="j_addr">동·호수 / 주소</label><input id="j_addr" data-j="addr" value="${esc(job.addr)}"></div>
@@ -350,7 +356,7 @@ function vCon(){const pi=job.pi,pl=job.plans[pi];let sec="";
   if(g.id==="elec"&&gl.length&&pl.sel.light&&lines(pi).some(l=>l.g?.id==="light"))h+=`<p class="msg err">조명 패키지(평당)에도 매립등·간접등이 들어갈 수 있어요. 같은 공사를 두 번 받지 않도록, 방 하나만 하는 부분 공사라면 '조명'을 '안 함'으로 두세요.</p>`;
   const warn=gl.filter(l=>l.nop||l.mw);if(warn.length)h+=`<p class="msg err">${warn.map(l=>esc(l.o.n)+(l.qnone?": 수량 미정이라 합계에 빠져 있어요":l.mc?": 자재비가 단가보다 커요. 단가표를 고치기 전까지 '별도 협의'로 둬요":l.mw?": 자재비가 비어 있어 시공비를 계산할 수 없어요. 중복 청구를 막으려고 '별도 협의'로 두었어요. 단가표에서 자재비를 넣어 주세요":": 단가 미정이라 합계에 빠져 있어요")).join("<br>")}</p>`;
   return h+`</div>`}).join("");
- $("view").innerHTML=`<h1>상담 · 고객과 함께 고르기</h1><p class="lede">세 가지 안을 따로 고를 수 있어요. 처음엔 기본·추천·고급으로 미리 채워 두었어요.</p>
+ $("view").innerHTML=`<div class="hcap">SUNGWOO DESIGN · CONSULTATION</div><h1>상담 · 고객과 함께 고르기</h1><p class="lede">세 가지 안을 따로 고를 수 있어요. 처음엔 기본·추천·고급으로 미리 채워 두었어요.</p>
  <div class="plans">${job.plans.map((p,i)=>`<button aria-pressed="${i===pi}" data-pl="${i}"><b>${esc(p.n)}</b>${won(totals(i).total)}원</button>`).join("")}</div>
  <div class="row" style="margin:-4px 0 6px"><label style="margin:0;color:var(--ink)"><input type="checkbox" id="allP">세 안에 똑같이 적용</label><button class="sm" id="cpP">지금 안을 다른 두 안에 복사</button><button class="sm" id="partP">부분 공사로 시작 (모든 선택 해제)</button></div>${body}`;
 }
@@ -374,7 +380,7 @@ function quoteDoc(pi,edit){const t=totals(pi),pl=job.plans[pi],co=SET.co,procs=[
  ${t.disc?`<tr><td>할인</td><td class="num">−${won(t.disc)}원</td></tr>`:""}${job.vatIn?`<tr><td>부가세 ${esc(SET.vat)}%</td><td class="num">${won(t.vat)}원</td></tr>`:""}<tr class="tot"><td>합계</td><td class="num">${won(t.total)}원</td></tr></tbody></table>${t.nop.length?`<p style="color:#a8582f;font-weight:700">단가가 정해지지 않은 ${t.nop.length}개 항목(${t.nop.map(l=>esc(l.o.n)).join(", ")})은 합계에 포함되지 않았고 별도 협의합니다.</p>`:""}`:`<p class="empty">선택한 항목이 없어요.</p>`}
  <p class="mu" style="margin-top:14px">성우디자인에선 고객님이 원치 않는 추가공사가 없을 시 추가금액이 발생하지 않습니다. 고객님이 요청하신 추가·변경 공사는 사전 안내 후 동의하신 뒤 진행합니다.</p></article>`}
 function vQuo(){const pi=job.pi,pl=job.plans[pi];
- $("view").innerHTML=`<h1>견적서</h1><p class="lede">고객에게 보여 주는 화면이에요. 금액은 '직접 수정'으로 바로 바꿀 수 있어요.</p>
+ $("view").innerHTML=`<div class="hcap">SUNGWOO DESIGN · ESTIMATE</div><h1>견적서</h1><p class="lede">고객에게 보여 주는 화면이에요. 금액은 '직접 수정'으로 바로 바꿀 수 있어요.</p>
  <div class="plans">${job.plans.map((p,i)=>`<button aria-pressed="${i===pi}" data-pl="${i}"><b>${esc(p.n)}${job.chosen===i?" · 계약안":""}</b>${won(totals(i).total)}원</button>`).join("")}</div>
  <div class="card"><div class="row" style="margin:0"><label style="margin:0;color:var(--ink)"><input type="checkbox" id="qEdit"${quoEdit?" checked":""}>금액 직접 수정</label><label style="margin:0;color:var(--ink)"><input type="checkbox" id="qVat"${job.vatIn?" checked":""}>부가세 포함</label>
   <span style="flex:1"></span><button class="sm" id="cpQ">카톡용 글 복사</button><button class="sm" id="dlQ" ${dl?"":"hidden"}>파일로 저장</button></div>
@@ -403,7 +409,7 @@ function ctrDoc(forFile){const pi=job.chosen??job.pi,t=totals(pi),co=SET.co,ct=j
  <div class="sig">${[["sigC","공사의뢰인 (갑) "+(job.cust||"")],["sigS","설계시공자 (을) "+co.mgr]].map(([k,l])=>`<div><div class="mu">${esc(l)} (서명)</div>${ct[k]&&ct[k].startsWith("data:image/png")?`<img class="sigimg" alt="서명" src="${ct[k]}">`:forFile?`<div style="height:120px;border-bottom:1px solid #2d2924"></div>`:`<canvas class="pad" data-pad="${k}"></canvas><button class="sm" data-padclr="${k}">다시 쓰기</button>`}</div>`).join("")}</div>
  ${job.signedAt?`<p style="margin-top:14px"><span class="stamp">계약 완료</span> <span class="mu">${esc(new Date(job.signedAt).toLocaleString("ko-KR"))}</span></p>`:""}</article>`}
 function vCtr(){const ct=job.ct;if(job.chosen==null)job.chosen=job.pi;
- $("view").innerHTML=`<h1>계약서</h1><p class="lede">고른 안의 금액과 대금 일정이 자동으로 들어가요. 고객과 담당자가 화면에 바로 서명하면 계약이 끝나요.</p>
+ $("view").innerHTML=`<div class="hcap">SUNGWOO DESIGN · CONTRACT</div><h1>계약서</h1><p class="lede">고른 안의 금액과 대금 일정이 자동으로 들어가요. 고객과 담당자가 화면에 바로 서명하면 계약이 끝나요.</p>
  <div class="card"><div class="g g3"><div><label for="cpl">계약할 안</label><select id="cpl">${job.plans.map((p,i)=>`<option value="${i}"${i===job.chosen?" selected":""}>${esc(p.n)} · ${won(totals(i).total)}원</option>`).join("")}</select></div>
  <div><label for="ckd">공사 구분</label><select id="ckd"><option value="all"${ct.kind!=="part"?" selected":""}>전체공사 (${SET.pay.all.map(x=>x[0]).join("/")})</option><option value="part"${ct.kind==="part"?" selected":""}>부분공사 (${SET.pay.part.map(x=>x[0]).join("/")})</option></select></div>
  <div><label for="cst">착공일</label><input id="cst" type="date" value="${esc(job.sch.start)}"></div></div>
@@ -458,9 +464,9 @@ function wsheet(s){const t=totals(job.chosen??job.pi),procs=[...new Set(t.L.map(
  <table style="margin-top:6px"><tbody>${t.L.filter(l=>l.proc===pr).map(l=>`<tr><td>${esc(l.name)}</td><td class="num">${l.qnone?"수량 미정":r1(l.q)+" "+esc(l.u)}</td></tr>`).join("")}</tbody></table></div>`}).join("")}
  <div class="kft"><span>SUNGWOO DESIGN</span><span>${esc(today().slice(0,4))}</span></div></div>`}
 function vSch(){const s=schedule();
- $("view").innerHTML=`<h1>공정표 · 일정표 ${s.start?`<span style="font-size:.6em;color:var(--sub)">${esc(s.start)} 착공, ${s.days}일</span>`:""}</h1><p class="lede">계약한 안에 들어간 공정만 순서대로 붙여요. 공정별 일수를 바꾸면 전체 일정이 바로 다시 계산돼요.</p>
+ $("view").innerHTML=`<div class="hcap">SUNGWOO DESIGN · CONSTRUCTION SCHEDULE</div><h1>공정표 · 일정표 ${s.start?`<span style="font-size:.6em;color:var(--sub)">${esc(s.start)} 착공, ${s.days}일</span>`:""}</h1><p class="lede">계약한 안에 들어간 공정만 순서대로 붙여요. 공정별 일수를 바꾸면 전체 일정이 바로 다시 계산돼요.</p>
  <div class="card"><div class="g g3"><div><label for="sst">착공일</label><input id="sst" type="date" value="${esc(job.sch.start)}"></div><div><label>&nbsp;</label><label style="color:var(--ink)"><input type="checkbox" id="sun"${job.sch.sunOff?" checked":""}>일요일 쉬기</label></div><div><label>&nbsp;</label><button class="sm" id="cpS">공정표 글 복사</button> <button class="sm" id="dlS" ${dl?"":"hidden"}>파일로 저장</button></div></div><p class="msg" id="sm"></p></div>
- <div class="plans"><button aria-pressed="${schTab==="list"}" data-stab="list"><b>날짜별</b>공정표</button><button aria-pressed="${schTab==="cal"}" data-stab="cal"><b>달력</b>일정표</button><button aria-pressed="${schTab==="wo"}" data-stab="wo"><b>현장 인계</b>작업지시·자재</button></div>
+ <div class="ktabs"><button aria-pressed="${schTab==="list"}" data-stab="list">공정표</button><button aria-pressed="${schTab==="cal"}" data-stab="cal">일정표</button><button aria-pressed="${schTab==="wo"}" data-stab="wo">작업지시서</button></div>
  ${schTab==="cal"?kcal(s):schTab==="wo"?wsheet(s):psheet(s)}
  <details class="card" style="margin-top:14px"${s.start?"":" open"}><summary>공정별 일수 바꾸기</summary><div class="g g4">${s.rows.map(r=>`<div><label for="sd_${esc(r.p)}"><span style="display:inline-block;width:10px;height:10px;border-radius:3px;background:${pcol(r.p)};margin-inline-end:6px"></span>${esc(r.p)}</label><input id="sd_${esc(r.p)}" type="number" min="0" data-sd="${esc(r.p)}" value="${r.n}"></div>`).join("")}</div></details>`;
  $("sst").onchange=e=>{job.sch.start=e.target.value;saveJob();vSch()};$("sun").onchange=e=>{job.sch.sunOff=e.target.checked;saveJob();vSch()};
@@ -493,7 +499,7 @@ function subPhotos(){if(unsubPh){unsubPh();unsubPh=null}photos=[];if(!cur)return
 const isTyping=()=>["INPUT","TEXTAREA","SELECT"].includes(document.activeElement?.tagName);
 function vPho(){const p=photos.find(x=>x.id===selPhoto)||photos[0];if(p)selPhoto=p.id;const pi=job.chosen??job.pi,chosen=new Set(lines(pi).map(l=>l.g?.id+":"+l.o?.id));
  const vo=vizOpts().sort((a,b)=>(chosen.has(b.g.id+":"+b.o.id)?1:0)-(chosen.has(a.g.id+":"+a.o.id)?1:0));
- $("view").innerHTML=`<h1>사진 · 시공 후 모습</h1><p class="lede">현장 사진 위에 고른 자재를 입혀 시공 전후를 바로 비교해 보여 주세요.</p>
+ $("view").innerHTML=`<div class="hcap">SUNGWOO DESIGN · BEFORE &amp; AFTER</div><h1>사진 · 시공 후 모습</h1><p class="lede">현장 사진 위에 고른 자재를 입혀 시공 전후를 바로 비교해 보여 주세요.</p>
  <section class="card"><label for="up" style="color:var(--ink);font-size:15px">현장 사진 올리기 (여러 장 가능)</label><input type="file" id="up" accept="image/*" multiple><p class="msg" id="upm">사진은 자동으로 줄여서 저장해요.</p>
  <div class="photos">${photos.map(x=>`<button aria-pressed="${x.id===selPhoto}" data-selp="${esc(x.id)}" aria-label="사진 선택"><img alt="" src="${String(x.data).startsWith("data:image/")?x.data:""}"></button>`).join("")}</div>${photos.length?"":`<p class="empty">아직 사진이 없어요.</p>`}</section>
  ${p?`<section class="card"><div class="row" style="margin-top:0"><button class="a" data-pa="aireg" ${sample&&canImg?"":"hidden"}>AI로 바닥·벽·천장 찾기</button><button class="sm" data-pa="draw">${draft?"그리기 취소":"영역 직접 그리기"}</button>${draft?`<button class="sm p" data-pa="close" ${draft.length<3?"disabled":""}>영역 완성 (${draft.length}점)</button>`:""}<button class="sm x" data-pa="delp">사진 삭제</button></div>
@@ -546,7 +552,7 @@ JSON만: {"pick":[{"g":"floor","o":"f2"}],"none":["win"],"m":{"py":33},"note":"�
 /* ================= 단가표 ================= */
 const QK={py:"평수",bath:"욕실 수",door:"문 개수",bal:"발코니 칸",closet:"붙박이장 자",shoe:"현관장 자",roll:"도배 롤(자동)",ww:"도배 작업자(자동)",cnt:"직접 수량",one:"1식"};
 function vPri(){
- $("view").innerHTML=`<h1>통일 단가표</h1><p class="lede">홈페이지 간편 견적과 관리자 견적 도구의 금액을 하나로 합쳤어요. 여기서 바꾸면 모든 현장의 상담·견적에 바로 반영돼요. (부가세 별도 기준)</p>
+ $("view").innerHTML=`<div class="hcap">SUNGWOO DESIGN · PRICE BOOK</div><h1>통일 단가표</h1><p class="lede">홈페이지 간편 견적과 관리자 견적 도구의 금액을 하나로 합쳤어요. 여기서 바꾸면 모든 현장의 상담·견적에 바로 반영돼요. (부가세 별도 기준)</p>
  <details class="card"><summary>금액이 달랐던 항목과 고른 값 (${DIFFS.length}건)</summary><div class="scroll"><table class="stack diff"><thead><tr><th>항목</th><th>간편 견적·홈페이지</th><th>관리자 도구</th><th>통일한 값</th></tr></thead><tbody>${DIFFS.map(d=>`<tr>${d.map((x,i)=>`<td>${i===3?`<b>${esc(x)}</b>`:esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table></div>
  <p class="mu">원칙: 같은 항목이면 대표 전용 관리자 도구의 최근 값을 쓰고, 실측으로 셀 수 있는 것(욕실 수, 자, 칸, 롤)은 그 단위로 바꿨어요. 간편 견적에만 있는 항목은 최소 금액을 원 단위로 옮겼어요.</p></details>
  <section class="card"><h2>공통 비율</h2><div class="g g3"><div><label for="so">공과잡비 (%)</label><input id="so" type="number" data-s="over" value="${esc(SET.over)}"></div><div><label for="sp">기업이윤 (%)</label><input id="sp" type="number" data-s="profit" value="${esc(SET.profit)}"></div><div><label for="sv">부가세 (%)</label><input id="sv" type="number" data-s="vat" value="${esc(SET.vat)}"></div></div></section>
