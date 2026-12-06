@@ -189,6 +189,9 @@ pre,.scroll{overflow-x:auto}
 .hpa{text-align:end;font-weight:700;font-size:13.5px;white-space:nowrap}
 .hps{display:flex;flex-direction:column;gap:3px;margin-top:12px;padding:10px 12px;border:1px solid #ecd9bf;border-radius:12px;background:#fdf8f0;font-size:14px}
 @media(max-width:760px){.hpr{grid-template-columns:1fr auto}.hpo{grid-column:1/-1;grid-row:2}}
+
+/* v17.1 저장 표시 글자 길이가 바뀌어도 위쪽 칸이 움직이지 않게 */
+#sync{flex:0 0 8.5em;width:8.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;text-align:start}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -371,7 +374,7 @@ const store={
  async set(s){if(useLocal){const o=lget();o.settings=s;lset(o);return}await db.doc("settings/main").set(s)},
  async photo(p){if(useLocal){const o=lget();o.photos=(o.photos||[]).filter(x=>x.id!==p.id).concat([p]);if(!lset(o))throw{code:"quota_exceeded"};photos=o.photos.filter(x=>x.jobId===cur);return}const{id,...b}=p;await db.collection("photos").doc(id).set(b)},
  async delPhoto(id){if(useLocal){const o=lget();o.photos=(o.photos||[]).filter(x=>x.id!==id);lset(o);photos=photos.filter(x=>x.id!==id);return}await db.collection("photos").doc(id).delete()}};
-const syncMsg=(t,e)=>{$("sync").textContent=t;$("sync").style.color=e?"var(--acc)":""};
+const syncMsg=(t,e)=>{$("sync").textContent=t;$("sync").title=t;$("sync").style.color=e?"var(--acc)":""};
 function queue(fn){chain=chain.then(fn).catch(e=>syncMsg(e?.code==="quota_exceeded"?"저장 공간이 가득 찼어요. 사진을 줄여 주세요.":"저장하지 못했어요. 다시 시도해 주세요.",true));return chain}
 function saveJob(now){if(!job)return;dirty=true;job.updated=new Date().toISOString();clearTimeout(saveT);syncMsg("저장 중…");
  saveT=setTimeout(()=>{const b=JSON.parse(JSON.stringify(job));queue(async()=>{await store.job(b);dirty=false;syncMsg(useLocal?"이 기기에 저장됨":"저장됨");if(useLocal){jobs=jobs.filter(x=>x.id!==b.id).concat([b]);top()}})},now?0:600)}
