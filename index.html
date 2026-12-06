@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ko">
+<html lang="ko" data-theme="light">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -156,6 +156,21 @@ pre,.scroll{overflow-x:auto}
 @media(max-width:600px){.psr{grid-template-columns:5.2em minmax(0,1fr)}.psr .pv{grid-column:2;border:0;padding-top:0}.psh2 .pv{display:none}.kbar{padding:0 4px;font-size:11px;margin:0 1px 4px}.kbar::before{content:""}.klogo{height:40px}.kth h2{font-size:22px}}
 @media(prefers-reduced-motion:no-preference){.chip,.plans button{transition:background .15s}}
 .wimg{border:0;padding:0;background:#fff;border-radius:10px;overflow:hidden;cursor:zoom-in;aspect-ratio:4/3;display:block;width:100%}.wimg img{width:100%;height:100%;object-fit:contain;display:block}#zmod{position:fixed;inset:0;background:rgba(20,24,22,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}#zmod[hidden]{display:none}.zmb{background:#fff;border-radius:16px;max-width:min(860px,96vw);max-height:94vh;overflow:auto;padding:16px;position:relative}.zmb img{width:100%;max-height:70vh;object-fit:contain;display:block;background:#fff}.zmb h2{margin:10px 0 4px;font-size:18px}.zx{position:absolute;top:10px;right:10px}
+
+/* v15 가로 목록 */
+.wlist{display:flex;flex-direction:column;gap:6px}
+.witem{display:grid;grid-template-columns:118px minmax(0,1fr) auto;grid-template-areas:"tag nm f" "tag wm f";column-gap:14px;row-gap:1px;align-items:center;padding:8px 12px;border-radius:10px;box-shadow:none}
+.witem.on{padding:7px 11px;background:#fffbf0}
+.witem.wph{grid-template-columns:118px 64px minmax(0,1fr) auto;grid-template-areas:"tag img nm f" "tag img wm f"}
+.witem .wh{grid-area:tag;display:flex;flex-direction:column;gap:2px;align-items:flex-start;font-size:12px}.witem .wh .swt{display:none}.witem .wh .psc{font-size:11.5px;padding:1px 8px}
+.witem .wimw{grid-area:img;width:64px}.witem .wimg{aspect-ratio:4/3;border-radius:6px}.witem .wimg img{object-fit:cover}.witem .wzb,.witem .wchk,.witem .wadd{display:none}
+.witem .wn{grid-area:nm;font-size:14.5px;color:var(--ink)}
+.witem .wm{grid-area:wm;margin:0;font-size:12px;color:#8a8174;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.witem .wf{grid-area:f;display:flex;gap:6px;align-items:center;flex-wrap:nowrap;margin:0}
+.witem .wf .sm{padding:5px 10px;font-size:13px;min-height:32px}
+.witem .step input{width:56px;min-height:32px;padding:4px;text-align:center}
+.witem .wa{min-width:84px;text-align:end;color:var(--ink);font-size:14px}
+@media(max-width:760px){.witem,.witem.wph{grid-template-columns:minmax(0,1fr);grid-template-areas:"tag" "nm" "wm" "f"}.witem .wh{flex-direction:row}.witem.wph{grid-template-columns:56px minmax(0,1fr);grid-template-areas:"img tag" "img nm" "img wm" "f f"}.witem .wimw{width:56px}.witem .wf{flex-wrap:wrap;margin-top:6px}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -699,9 +714,9 @@ function vWork(){const pl=job.plans[job.pi];pl.cq=pl.cq||{};const C=SET.cat||[];
  <div class="chips">${["",...PRS].map(x=>`<button class="chip pchip" aria-pressed="${wPr===x}" data-wpr="${esc(x)}">${x?`<span class="psc" style="--c:${pcol(x)}">${esc(x)}</span>`:"모든 공정"}<small>${cnt(i=>(!wSp||i.s===wSp)&&(!x||i.c===x))?cnt(i=>(!wSp||i.s===wSp)&&(!x||i.c===x))+"개 선택":" "}</small></button>`).join("")}</div>
  <input type="search" id="wq" placeholder="항목 이름으로 찾기 (예: 키큰장, 확장, 300)" value="${esc(wQ)}" style="margin-top:10px"></div>
  ${`${wPr?`<div class="wbar"><button class="sm" data-wpr="">← 공종 전체</button><span class="psc" style="--c:${pcol(wPr)}">${esc(wPr)}</span><span class="mu">${L.length}개 항목</span></div>`:""}${wGroups(L).map(([gn,GL])=>`${gn?`<h3 class="wgh">${esc(gn)} <small>${GL.length}</small></h3>`:""}<div class="wlist">${GL.map((it,ix)=>{const v=pl.cq[it.k],on=!!v,pn=it.p==null||it.p==="",q=v?num(v.q):0;const im=on?(v.ph&&picsOf(it).includes(v.ph)?v.ph:imgOf(it)):"",np=picsOf(it).length;return`<div class="witem${on?" on":""}${im?" wph":""}" style="--i:${ix}"><div class="wh"><span class="psc" style="--c:${pcol(it.c)}">${esc(it.c)}</span><span class="mu">${esc(it.s)}</span>${it.sw?'<span class="swt">성우 추가</span>':""}</div>
-  ${im&&IMG_OK[im]!==false?`<div class="wimw"><button class="wimg" ${on?`data-pick="${esc(it.k)}" aria-label="${esc(it.n)} 사진 고르기"`:`data-won="${esc(it.k)}" aria-label="${esc(it.n)} 넣기"`}><img src="${esc(im)}" alt="" loading="lazy" onerror="IMG_OK[this.getAttribute('src')]=false;this.closest('.wimw').remove()">${on?`<span class="wchk">사진 고르기${np>1?" · "+np+"장":""}</span>`:""}</button><button class="wzb" data-zoom="${esc(it.k)}" aria-label="${esc(it.n)} 크게 보기·사진 바꾸기">⤢</button></div>`:""}<b class="wn">${esc(it.n)}</b>${on&&!im?`<button class="sm" data-pick="${esc(it.k)}" style="align-self:flex-start">📷 사진 고르기${np?" ("+np+"장)":""}</button>`:""}${it.m?`<p class="wm">${esc(it.m)}</p>`:""}
+  ${im&&IMG_OK[im]!==false?`<div class="wimw"><button class="wimg" ${on?`data-pick="${esc(it.k)}" aria-label="${esc(it.n)} 사진 고르기"`:`data-won="${esc(it.k)}" aria-label="${esc(it.n)} 넣기"`}><img src="${esc(im)}" alt="" loading="lazy" onerror="IMG_OK[this.getAttribute('src')]=false;this.closest('.wimw').remove()">${on?`<span class="wchk">사진 고르기${np>1?" · "+np+"장":""}</span>`:""}</button><button class="wzb" data-zoom="${esc(it.k)}" aria-label="${esc(it.n)} 크게 보기·사진 바꾸기">⤢</button></div>`:""}<b class="wn">${esc(it.n)}</b>${it.m?`<p class="wm">${esc(it.m)}</p>`:""}
   <div class="wf"><button class="sm wpb" data-wp="${esc(it.k)}" title="단가 고치기">${pn?"금액 미정":won(it.p)+"원"} / ${esc(it.u)} ✎</button>
-  ${on?`<div class="step"><button class="sm" data-wst="${esc(it.k)}" data-d="-1" aria-label="빼기">−</button><input type="number" min="0" step="any" inputmode="decimal" aria-label="${esc(it.n)} 수량" data-wqi="${esc(it.k)}" value="${esc(v.q)}"><button class="sm" data-wst="${esc(it.k)}" data-d="1" aria-label="더하기">+</button></div><b class="wa">${pn?"미정":won(q*num(it.p))+"원"}</b><button class="sm x" data-woff="${esc(it.k)}">빼기</button>`:`<button class="sm p" data-won="${esc(it.k)}">+ 넣기</button>`}</div></div>`}).join("")}</div>`).join("")||`<p class="empty">조건에 맞는 항목이 없어요.</p>`}`}
+  ${on?`<div class="step"><button class="sm" data-wst="${esc(it.k)}" data-d="-1" aria-label="빼기">−</button><input type="number" min="0" step="any" inputmode="decimal" aria-label="${esc(it.n)} 수량" data-wqi="${esc(it.k)}" value="${esc(v.q)}"><button class="sm" data-wst="${esc(it.k)}" data-d="1" aria-label="더하기">+</button></div><b class="wa">${pn?"미정":won(q*num(it.p))+"원"}</b><button class="sm" data-pick="${esc(it.k)}" title="사진 고르기">📷${np?" "+np:""}</button><button class="sm x" data-woff="${esc(it.k)}">빼기</button>`:`<button class="sm p" data-won="${esc(it.k)}">+ 넣기</button>`}</div></div>`}).join("")}</div>`).join("")||`<p class="empty">조건에 맞는 항목이 없어요.</p>`}`}
  <section class="card" style="margin-top:14px"><h2>넣은 항목 ${sel.filter(l=>l.cat).length}개</h2>${sel.length?`<div class="scroll"><table class="stack"><thead><tr><th>공정</th><th>항목</th><th class="num">수량</th><th class="num">단가</th><th class="num">금액</th></tr></thead><tbody>${sel.map(l=>`<tr><td><span class="psc" style="--c:${pcol(l.proc)}">${esc(l.proc)}</span></td><td>${esc(l.name)}${l.sp?` <span class="mu">${esc(l.sp)}</span>`:""}</td><td class="num">${l.qnone?"미정":r1(l.q)+" "+esc(l.u)}</td><td class="num">${l.nop&&!l.qnone?"미정":won(l.p)}</td><td class="num">${l.nop?"-":won(l.amt)}</td></tr>`).join("")}</tbody></table></div>
  <p style="text-align:end;margin:8px 0 0">공사 소계 <b>${won(t.sub)}원</b> · 공과잡비 ${won(t.over)}원 · 기업이윤 ${won(t.profit)}원 → 합계 <b>${won(t.total)}원</b></p>`:`<p class="mu">아직 넣은 항목이 없어요.</p>`}</section>`;
  const wq=$("wq");wq.oninput=()=>{wQ=wq.value;const y=scrollY,pos=wq.selectionStart;vWork();scrollTo(0,y);const n=$("wq");n.focus();n.setSelectionRange(pos,pos)};
@@ -801,7 +816,7 @@ V.addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)re
 
 async function copy(t,el){try{await navigator.clipboard.writeText(t);el.className="msg";el.textContent="복사했어요. 카톡이나 문자에 붙여 넣으세요."}catch(e){el.className="msg err";el.textContent="복사가 막혀 있어요."}}
 function docHtml(title,body){const css=[...document.querySelectorAll("style")].map(s=>s.textContent).join("\n");
- return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${css}\nbody{padding:20px;background:#fff}.doc{border:0}@media print{body{padding:0}}</style></head><body>${body}<p style="text-align:center;color:#7d7266;font-size:13px">이 파일을 열고 인쇄(Ctrl+P)하면 PDF로 저장할 수 있어요.</p></body></html>`}
+ return `<!DOCTYPE html><html lang="ko" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)}</title><style>${css}\nbody{padding:20px;background:#fff}.doc{border:0}@media print{body{padding:0}}</style></head><body>${body}<p style="text-align:center;color:#7d7266;font-size:13px">이 파일을 열고 인쇄(Ctrl+P)하면 PDF로 저장할 수 있어요.</p></body></html>`}
 async function saveFile(name,html,el){try{await dl.save({filename:name.replace(/[\\/:*?"<>|]/g,"_"),data:html});el.className="msg";el.textContent="저장했어요. 파일을 열어 인쇄하면 PDF로 남길 수 있어요."}catch(e){el.className="msg err";el.textContent=e?.code==="declined"?"저장을 취소했어요.":"여기서는 파일 저장을 쓸 수 없어요. 글 복사를 써 주세요."}}
 
 /* ================= 시작 ================= */
