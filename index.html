@@ -224,7 +224,7 @@ const CATF0={"철거": 1.13, "설비": 1.05, "목공": 1.05, "타일": 1.1, "도
 const SPACES=["현관","거실","방","부엌/다이닝","욕실","발코니","공통"];
 const toEx=a=>{for(const o of a){if(o.p!=null&&o.p!==""&&+o.p!==0){o.ex=o.p;o.p=null}if(o.m!=null&&o.m!==""){o.mex=o.m;o.m=null}}return a};
 const DEF_SETTINGS=()=>({priceV:3,groups:JSON.parse(JSON.stringify(DEF_GROUPS)).map(g=>(toEx(g.opts),g)),aux:toEx(JSON.parse(JSON.stringify(DEF_AUX))),procs:DEF_PROCS.map(([p,d])=>({p,d})),
- over:5,overV:2,profit:10,vat:10,cat:JSON.parse(JSON.stringify(CAT0)),catF:{...CATF0},co:{name:"성우디자인 ((주)성우산업)",ceo:"대표 이동희",mgr:"신우성",tel:"010-4455-7490",mtel:"010-6472-7490",addr:"대구시 달성군 화원읍 성화로6길 8-2, 1층",biz:"514-81-85434"},
+ over:5,overV:2,profit:10,vat:10,qNote:"공사신고비 · 엘리베이터 사용료 · 실링팬 비용 별도",cat:JSON.parse(JSON.stringify(CAT0)),catF:{...CATF0},co:{name:"성우디자인 ((주)성우산업)",ceo:"대표 이동희",mgr:"신우성",tel:"010-4455-7490",mtel:"010-6472-7490",addr:"대구시 달성군 화원읍 성화로6길 8-2, 1층",biz:"514-81-85434"},
  pay:{all:[[10,"계약 당일"],[40,"철거 후"],[40,"필름 작업 후"],[10,"공사 마감 후"]],part:[[10,"계약 당일"],[80,"공사 중간"],[10,"공사 마감 후"]]},
  as:"제품 하자의 경우에 한해 최대 1년으로 한함.",
  terms:"설계시공자는 공사의뢰인과 계약체결시, 공사내역은 견적서에 준하고, 첨부한 도서에 의해 설계를 완료하며, 설계도서에 규정된 사항대로 시공한다.\n설계시공자는 공사진행중 또는 완료 후 공사의뢰인의 요구에 의해 시설변경을 진행할 수 있고, 공사의뢰인은 시설변경에 수반하는 금액을 추가로 지불하기로 한다.\n설계시공자와 공사의뢰인은 신의에 입각하여 본 계약을 이행한다.\n본 계약에 표시되지 아니한 사항은 공사의뢰인과 설계시공자의 상의 하에 결정한다.\n본 계약을 증명하기 위해 계약서 2부를 작성, 공사의뢰인과 설계시공자는 각각 1부씩 보관한다.\n성우디자인에선 고객이 원치 않는 추가공사가 없을 시 추가금액이 발생하지 않는다. 고객이 직접 요청한 추가·변경 공사는 사전에 안내하고 동의를 받은 뒤 진행한다."});
@@ -396,7 +396,7 @@ function quoteDoc(pi,edit){const t=totals(pi),pl=job.plans[pi],co=SET.co,procs=[
   ${edit?`<td>${l.custom?`<button class="sm x" data-xdel="${esc(l.key.slice(2))}">삭제</button>`:l.ovd?`<button class="sm" data-orst="${esc(l.key)}">원래대로</button>`:""}</td>`:""}</tr>`).join("")).join("")}
  </tbody></table></div>
  <table style="max-width:440px;margin:14px 0 0 auto"><tbody><tr><td>공사 소계</td><td class="num">${won(t.sub)}원</td></tr><tr><td>공과잡비</td><td class="num">${won(t.over)}원</td></tr><tr><td>기업이윤</td><td class="num">${won(t.profit)}원</td></tr>
- ${t.disc?`<tr><td>할인</td><td class="num">−${won(t.disc)}원</td></tr>`:""}${job.vatIn?`<tr><td>부가세 ${esc(SET.vat)}%</td><td class="num">${won(t.vat)}원</td></tr>`:""}<tr class="tot"><td>합계</td><td class="num">${won(t.total)}원</td></tr></tbody></table>${t.nop.length?`<p style="color:#a8582f;font-weight:700">단가가 정해지지 않은 ${t.nop.length}개 항목(${t.nop.map(l=>esc(l.o.n)).join(", ")})은 합계에 포함되지 않았고 별도 협의합니다.</p>`:""}`:`<p class="empty">선택한 항목이 없어요.</p>`}
+ ${t.disc?`<tr><td>할인</td><td class="num">−${won(t.disc)}원</td></tr>`:""}${job.vatIn?`<tr><td>부가세 ${esc(SET.vat)}%</td><td class="num">${won(t.vat)}원</td></tr>`:""}<tr class="tot"><td>합계</td><td class="num">${won(t.total)}원</td></tr></tbody></table>${qNote()?`<div style="margin-top:14px"><b>특이사항</b>${qNote().split(/\n/).filter(x=>x.trim()).map(x=>`<p style="margin:4px 0 0">· ${esc(x.trim())}</p>`).join("")}</div>`:""}${t.nop.length?`<p style="color:#a8582f;font-weight:700">단가가 정해지지 않은 ${t.nop.length}개 항목(${t.nop.map(l=>esc(l.o.n)).join(", ")})은 합계에 포함되지 않았고 별도 협의합니다.</p>`:""}`:`<p class="empty">선택한 항목이 없어요.</p>`}
  <p class="mu" style="margin-top:14px">성우디자인에선 고객님이 원치 않는 추가공사가 없을 시 추가금액이 발생하지 않습니다. 고객님이 요청하신 추가·변경 공사는 사전 안내 후 동의하신 뒤 진행합니다.</p></article>`}
 function vQuo(){const pi=job.pi,pl=job.plans[pi];
  $("view").innerHTML=`<div class="hcap">SUNGWOO DESIGN · ESTIMATE</div><h1>견적서</h1><p class="lede">고객에게 보여 주는 화면이에요. '금액 직접 수정'에서 단가를 바꾸면 이번 견적에만 쓸지, 단가표에 계속 저장할지 물어봐요.</p>
@@ -404,13 +404,16 @@ function vQuo(){const pi=job.pi,pl=job.plans[pi];
   <span style="flex:1"></span><button class="sm" id="cpQ">카톡용 글 복사</button><button class="sm" id="dlQ" ${dl?"":"hidden"}>파일로 저장</button></div>
   ${quoEdit?`<div class="g g4" style="margin-top:6px"><div><label for="pn">안 이름</label><input id="pn" data-pn value="${esc(pl.n)}"></div><div><label for="pd">할인 (원)</label><input id="pd" type="number" data-pd value="${esc(pl.disc)}"></div></div>
   <div class="row"><button class="sm" id="addX">항목 직접 추가</button></div>${(pl.extra||[]).map(x=>`<div class="g g4" style="margin-top:6px"><input aria-label="항목 이름" data-x="${esc(x.id)}" data-xf="n" value="${esc(x.n)}" placeholder="항목 이름"><input aria-label="단위" data-x="${esc(x.id)}" data-xf="u" value="${esc(x.u)}" placeholder="단위"><input type="number" aria-label="수량" data-x="${esc(x.id)}" data-xf="q" value="${esc(x.q)}" placeholder="수량"><input type="number" aria-label="단가" data-x="${esc(x.id)}" data-xf="p" value="${esc(x.p)}" placeholder="단가"></div>`).join("")}`:""}
+  <label for="qNote" style="margin-top:10px">특이사항 (견적서에 나와요 · 줄마다 한 항목)</label><textarea id="qNote" rows="2">${esc(qNote())}</textarea><div class="row" style="margin-top:4px"><button class="sm" id="qNoteD">기본 문구로</button><button class="sm" id="qNoteS">이 문구를 기본으로 저장</button></div>
   <p class="msg" id="qm"></p></div>${quoteDoc(pi,quoEdit)}`;
+ $("qNote").onchange=e=>{job.qNote=e.target.value;saveJob();vQuo()};$("qNoteD").onclick=()=>{delete job.qNote;saveJob();vQuo()};$("qNoteS").onclick=()=>{SET.qNote=$("qNote").value;delete job.qNote;saveSet();saveJob();vQuo();$("qm").textContent="기본 특이사항으로 저장했어요. 다음 견적부터 이 문구가 나와요."};
  $("qEdit").onchange=e=>{if(job.signedAt&&job.ct.snap?.pi===pi){e.target.checked=false;$("qm").textContent="계약이 확정된 안이라 금액을 고칠 수 없어요. 계약서에서 '계약 확정 취소'를 먼저 눌러 주세요.";return}quoEdit=e.target.checked;vQuo()};$("qVat").onchange=e=>{job.vatIn=e.target.checked;saveJob();vQuo();dock()};
  $("cpQ").onclick=()=>copy(quoteText(pi),$("qm"));const d=$("dlQ");if(d)d.onclick=()=>saveFile(`견적서_${job.apt||"현장"}_${pl.n}.html`,docHtml("견적서",quoteDoc(pi,false)),$("qm"));
  const ax=$("addX");if(ax)ax.onclick=()=>{pl.extra=pl.extra||[];pl.extra.push({id:uid("x"),n:"",u:"식",q:1,p:"",proc:"기타"});saveJob();vQuo()}}
+const qNote=()=>String(job.qNote??SET.qNote??"").trim();
 function quoteText(pi){const t=totals(pi),pl=job.plans[pi],a=[`[성우디자인 견적서] ${job.apt} ${job.cust} 고객님 · ${pl.n}`,`공급 ${job.m.py}평 · 욕실 ${job.m.bath}칸`,""];
  for(const l of t.L)a.push(l.nop?`- ${l.name}: ${r1(l.q)}${l.u} (단가 별도 협의)`:`- ${l.name}: ${r1(l.q)}${l.u} × ${won(l.p)} = ${won(l.amt)}원`);
- a.push("",`공사 소계 ${won(t.sub)}원`,`공과잡비·기업이윤 ${won(t.over+t.profit)}원`);if(t.disc)a.push(`할인 -${won(t.disc)}원`);if(job.vatIn)a.push(`부가세 ${won(t.vat)}원`);a.push(`합계 ${won(t.total)}원 (${job.vatIn?"부가세 포함":"부가세 별도"})`,"",`문의 ${SET.co.tel}`);return a.join("\n")}
+ if(qNote())a.push("","[특이사항]",...qNote().split(/\n/).filter(x=>x.trim()).map(x=>"· "+x.trim()));a.push("",`공사 소계 ${won(t.sub)}원`,`공과잡비·기업이윤 ${won(t.over+t.profit)}원`);if(t.disc)a.push(`할인 -${won(t.disc)}원`);if(job.vatIn)a.push(`부가세 ${won(t.vat)}원`);a.push(`합계 ${won(t.total)}원 (${job.vatIn?"부가세 포함":"부가세 별도"})`,"",`문의 ${SET.co.tel}`);return a.join("\n")}
 
 /* ================= ④ 계약서 ================= */
 function payRows(total){const k=job.ct.kind==="part"?"part":"all";return SET.pay[k].map(([pc,w])=>({pc,w,amt:Math.round(total*pc/100/10000)*10000}))}
