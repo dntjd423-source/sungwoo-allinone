@@ -193,13 +193,24 @@ pre,.scroll{overflow-x:auto}
 /* v17.1 저장 표시 글자 길이가 바뀌어도 위쪽 칸이 움직이지 않게 */
 #sync{flex:0 0 8.5em;width:8.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;text-align:start}
 
-/* v18 필요한 공정 (v18.2 공정 색) */
-.pgs{display:flex;flex-wrap:wrap;gap:8px}
-.pgc{--c:#26231e;border:1.5px solid color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 7%,#fff);border-radius:999px;padding:8px 15px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;color:var(--c);min-width:64px}
-.pgc:hover{background:color-mix(in srgb,var(--c) 14%,#fff)}
-.pgc.on{background:var(--c);border-color:var(--c);color:#fff}
-.pgc{transition:none!important;animation:none!important}.pgk{font-style:normal;margin-right:4px;visibility:hidden}.pgc.on .pgk{visibility:visible}
-.pga{border-width:1.5px}
+/* v18.4 필요한 공정 (정돈된 타일) */
+.pghd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.pgtool{display:flex;gap:8px;align-items:center}
+.pgall{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 16px;border:1px solid #d9d1c3;border-radius:10px;background:#fff;font:inherit;font-size:14.5px;font-weight:700;color:var(--ink);cursor:pointer}
+.pgall.on{background:#26231e;border-color:#26231e;color:#fff}
+.pgsec{margin-top:16px}.pgst{font-size:12.5px;letter-spacing:.06em;color:var(--acc);font-weight:700;margin:0 0 8px}
+.pggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:8px}
+.pgt{display:flex;align-items:center;gap:10px;height:48px;padding:0 12px;border:1px solid #e6e0d4;border-radius:12px;background:#fff;font:inherit;font-size:15px;font-weight:600;color:var(--ink);cursor:pointer;text-align:start}
+.pgt span{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pgt:hover{border-color:color-mix(in srgb,var(--c) 50%,#e6e0d4)}
+.pgd{width:10px;height:10px;border-radius:50%;background:var(--c);flex:0 0 auto}
+.pgx{font-style:normal;flex:0 0 auto;width:22px;height:22px;border-radius:50%;border:1.5px solid #d9d1c3;display:grid;place-items:center;font-size:12px;color:transparent}
+.pgt.on{border-color:var(--c);box-shadow:inset 0 0 0 1px var(--c);background:color-mix(in srgb,var(--c) 9%,#fff)}
+.pgt.on .pgx{background:var(--c);border-color:var(--c);color:#fff}
+.pgall .pgx{width:18px;height:18px;font-size:11px}.pgall.on .pgx{background:#fff;border-color:#fff;color:#26231e}
+.pgtool .sm{height:40px;border-radius:10px}.pgt,.pgall{transition:none!important;animation:none!important}
+.pgcnt{margin:14px 0 0;font-size:13.5px;color:var(--sub)}.pgcnt b{color:var(--ink);font-size:15px}
+@media(max-width:760px){.pggrid{grid-template-columns:repeat(2,minmax(0,1fr))}.pgtool{width:100%}.pgall{flex:1;justify-content:center}}
 .pgbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:9px 12px;border:1px solid #ecd9bf;border-radius:12px;background:#fdf8f0;font-size:13.5px}
 
 /* v18 넣은 항목 2초 뒤 접기 */
@@ -424,9 +435,13 @@ function render(){top();if(!job&&view!=="pri"&&view!=="chk"){$("view").innerHTML
 const stepper=(k,label,unit,step=1)=>`<div><label for="m_${k}">${label}</label><div class="step"><button class="sm" data-st="${k}" data-d="-${step}" aria-label="${label} 줄이기">−</button><input id="m_${k}" type="number" inputmode="decimal" data-m="${k}" value="${esc(job.m[k])}"><button class="sm" data-st="${k}" data-d="${step}" aria-label="${label} 늘리기">+</button><span class="mu">${unit}</span></div></div>`;
 function vMsr(){const m=job.m;
  $("view").innerHTML=`<div class="hcap">SUNGWOO DESIGN · SITE MEASURE</div><h1>${esc(job.apt||"새 현장")} 실측</h1><p class="lede">숫자만 채우면 수량이 견적에 자동으로 들어가요. 모르는 칸은 비워 두고 넘어가도 돼요.</p>
- <section class="card"><h2>필요한 공정</h2><p class="mu" style="margin:0 0 8px">이 현장에서 할 공정을 먼저 고르세요. 공사 항목에는 고른 공정만 나와요. 아무것도 안 고르면 모든 공정이 나와요.</p>
- <div class="pgs">${(()=>{const G=chartGroups(),all=G.length&&G.every(g=>(job.procs||[]).includes(g.n));return`<button class="pgc pga${all?" on":""}" data-pgall aria-pressed="${all}" style="--c:#26231e"><i class="pgk">✓</i>전체공사</button>`+G.map(g=>{const on=(job.procs||[]).includes(g.n);return`<button class="pgc${on?" on":""}" data-pg2="${esc(g.n)}" aria-pressed="${on}" style="--c:${pcol((g.m[0]||g.n).replace(/^#/,""))}"><i class="pgk">✓</i>${esc(g.n)}</button>`}).join("")})()}</div>
- <div class="row" style="margin-top:8px"><button class="sm" id="pgNone">모두 해제</button><span class="msg" id="pgMsg">${(job.procs||[]).length?`${job.procs.length}개 공정 선택됨`:"선택 안 함 · 모든 공정 표시"}</span></div></section>
+ <section class="card pgcard">${(()=>{const G=chartGroups(),P=new Set(job.procs||[]),all=G.length&&G.every(g=>P.has(g.n));
+  const tile=g=>{const on=P.has(g.n);return`<button class="pgt${on?" on":""}" data-pg2="${esc(g.n)}" aria-pressed="${on}" style="--c:${pcol((g.m[0]||g.n).replace(/^#/,""))}"><i class="pgd"></i><span>${esc(g.n)}</span><i class="pgx">✓</i></button>`};
+  const sec=(t,L)=>L.length?`<div class="pgsec"><div class="pgst">${t}</div><div class="pggrid">${L.map(tile).join("")}</div></div>`:"";
+  return`<div class="pghd"><div><h2 style="margin:0">필요한 공정</h2><p class="mu" style="margin:4px 0 0">이 현장에서 할 공정을 고르세요. 공사 항목에는 고른 공정만 나와요.</p></div>
+  <div class="pgtool"><button class="pgall${all?" on":""}" data-pgall aria-pressed="${all}"><i class="pgx">✓</i>전체공사</button><button class="sm" id="pgNone">모두 해제</button></div></div>
+  ${sec("기본 공사",G.filter(g=>!g.st))}${sec("스타일 공사",G.filter(g=>g.st))}
+  <p class="pgcnt" id="pgMsg">${P.size?`<b>${P.size}</b> / ${G.length}개 공정 선택됨`:"아직 안 골랐어요 · 지금은 모든 공정이 나와요"}</p>`})()}</section>
  <section class="card"><h2>고객·현장</h2><div class="g g2">
   <div><label for="j_apt">아파트·현장명</label><input id="j_apt" data-j="apt" value="${esc(job.apt)}" placeholder="예: 수성 롯데캐슬더퍼스트"></div>
   <div><label for="j_addr">동·호수 / 주소</label><input id="j_addr" data-j="addr" value="${esc(job.addr)}"></div>
@@ -446,7 +461,7 @@ function vMsr(){const m=job.m;
   if(nm)job.cust=nm;if(tel)job.tel=tel;if(site)job.apt=site;const pn=py.match(/(\d+)\s*평/);if(pn&&!num(job.m.py))job.m.py=+pn[1]+(/대/.test(py)?5:0);
   job.req={py,bud,dt,tm,sc,q,how,at:new Date().toISOString()};job.m.memo=[job.m.memo,`[홈페이지 신청] 평형 ${py||"-"} · 예산 ${bud||"-"} · 희망 실측 ${dt||"-"} ${tm} · 공사 범위 ${sc||"-"} · 상담 ${how||"-"}`+(q?`\n문의: ${q}`:"")].filter(Boolean).join("\n");
   saveJob(true);vMsr();$("apm").textContent="불러왔어요. "+(pn?`평형 '${py}'은 ${job.m.py}평으로 넣었어요(실측 후 고쳐 주세요).`:"")};
- const pgSync=()=>{const P=new Set(job.procs||[]),G=chartGroups();document.querySelectorAll("[data-pg2]").forEach(b=>{const on=P.has(b.dataset.pg2);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});const all=G.length&&G.every(g=>P.has(g.n)),A=document.querySelector("[data-pgall]");if(A){A.classList.toggle("on",!!all);A.setAttribute("aria-pressed",!!all)}$("pgMsg").textContent=P.size?P.size+"개 공정 선택됨":"선택 안 함 · 모든 공정 표시";saveJob()};
+ const pgSync=()=>{const P=new Set(job.procs||[]),G=chartGroups();document.querySelectorAll("[data-pg2]").forEach(b=>{const on=P.has(b.dataset.pg2);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});const all=G.length&&G.every(g=>P.has(g.n)),A=document.querySelector("[data-pgall]");if(A){A.classList.toggle("on",!!all);A.setAttribute("aria-pressed",!!all)}$("pgMsg").innerHTML=P.size?`<b>${P.size}</b> / ${G.length}개 공정 선택됨`:"아직 안 골랐어요 · 지금은 모든 공정이 나와요";saveJob()};
  document.querySelectorAll("[data-pg2]").forEach(b=>b.onclick=()=>{const n=b.dataset.pg2,P=new Set(job.procs||[]);P.has(n)?P.delete(n):P.add(n);job.procs=chartGroups().map(g=>g.n).filter(x=>P.has(x));pgSync()});
  document.querySelector("[data-pgall]").onclick=()=>{const G=chartGroups().map(g=>g.n),all=G.every(x=>(job.procs||[]).includes(x));job.procs=all?[]:G;pgSync()};
  $("pgNone").onclick=()=>{job.procs=[];pgSync()};
