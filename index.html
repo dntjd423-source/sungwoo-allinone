@@ -197,7 +197,9 @@ pre,.scroll{overflow-x:auto}
 .pgs{display:flex;flex-wrap:wrap;gap:8px}
 .pgc{--c:#26231e;border:1.5px solid color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 7%,#fff);border-radius:999px;padding:8px 15px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;color:var(--c);min-width:64px}
 .pgc:hover{background:color-mix(in srgb,var(--c) 14%,#fff)}
-.pgc.on{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--c) 35%,transparent)}
+.pgc.on{background:var(--c);border-color:var(--c);color:#fff}
+.pgc{transition:none!important;animation:none!important}.pgk{font-style:normal;margin-right:4px;visibility:hidden}.pgc.on .pgk{visibility:visible}
+.pga{border-width:1.5px}
 .pgbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:9px 12px;border:1px solid #ecd9bf;border-radius:12px;background:#fdf8f0;font-size:13.5px}
 
 /* v18 넣은 항목 2초 뒤 접기 */
@@ -423,8 +425,8 @@ const stepper=(k,label,unit,step=1)=>`<div><label for="m_${k}">${label}</label><
 function vMsr(){const m=job.m;
  $("view").innerHTML=`<div class="hcap">SUNGWOO DESIGN · SITE MEASURE</div><h1>${esc(job.apt||"새 현장")} 실측</h1><p class="lede">숫자만 채우면 수량이 견적에 자동으로 들어가요. 모르는 칸은 비워 두고 넘어가도 돼요.</p>
  <section class="card"><h2>필요한 공정</h2><p class="mu" style="margin:0 0 8px">이 현장에서 할 공정을 먼저 고르세요. 공사 항목에는 고른 공정만 나와요. 아무것도 안 고르면 모든 공정이 나와요.</p>
- <div class="pgs">${chartGroups().map(g=>{const on=(job.procs||[]).includes(g.n);return`<button class="pgc${on?" on":""}" data-pg2="${esc(g.n)}" aria-pressed="${on}" style="--c:${pcol((g.m[0]||g.n).replace(/^#/,""))}">${on?"✓ ":""}${esc(g.n)}</button>`}).join("")}</div>
- <div class="row" style="margin-top:8px"><button class="sm" id="pgAll">전체 선택</button><button class="sm" id="pgNone">모두 해제</button><span class="msg">${(job.procs||[]).length?`${job.procs.length}개 공정 선택됨`:"선택 안 함 · 모든 공정 표시"}</span></div></section>
+ <div class="pgs">${(()=>{const G=chartGroups(),all=G.length&&G.every(g=>(job.procs||[]).includes(g.n));return`<button class="pgc pga${all?" on":""}" data-pgall aria-pressed="${all}" style="--c:#26231e"><i class="pgk">✓</i>전체공사</button>`+G.map(g=>{const on=(job.procs||[]).includes(g.n);return`<button class="pgc${on?" on":""}" data-pg2="${esc(g.n)}" aria-pressed="${on}" style="--c:${pcol((g.m[0]||g.n).replace(/^#/,""))}"><i class="pgk">✓</i>${esc(g.n)}</button>`}).join("")})()}</div>
+ <div class="row" style="margin-top:8px"><button class="sm" id="pgNone">모두 해제</button><span class="msg" id="pgMsg">${(job.procs||[]).length?`${job.procs.length}개 공정 선택됨`:"선택 안 함 · 모든 공정 표시"}</span></div></section>
  <section class="card"><h2>고객·현장</h2><div class="g g2">
   <div><label for="j_apt">아파트·현장명</label><input id="j_apt" data-j="apt" value="${esc(job.apt)}" placeholder="예: 수성 롯데캐슬더퍼스트"></div>
   <div><label for="j_addr">동·호수 / 주소</label><input id="j_addr" data-j="addr" value="${esc(job.addr)}"></div>
@@ -444,8 +446,10 @@ function vMsr(){const m=job.m;
   if(nm)job.cust=nm;if(tel)job.tel=tel;if(site)job.apt=site;const pn=py.match(/(\d+)\s*평/);if(pn&&!num(job.m.py))job.m.py=+pn[1]+(/대/.test(py)?5:0);
   job.req={py,bud,dt,tm,sc,q,how,at:new Date().toISOString()};job.m.memo=[job.m.memo,`[홈페이지 신청] 평형 ${py||"-"} · 예산 ${bud||"-"} · 희망 실측 ${dt||"-"} ${tm} · 공사 범위 ${sc||"-"} · 상담 ${how||"-"}`+(q?`\n문의: ${q}`:"")].filter(Boolean).join("\n");
   saveJob(true);vMsr();$("apm").textContent="불러왔어요. "+(pn?`평형 '${py}'은 ${job.m.py}평으로 넣었어요(실측 후 고쳐 주세요).`:"")};
- const pgR=()=>{saveJob();const y=scrollY;vMsr();scrollTo(0,y)};document.querySelectorAll("[data-pg2]").forEach(b=>b.onclick=()=>{const n=b.dataset.pg2,P=new Set(job.procs||[]);P.has(n)?P.delete(n):P.add(n);const O=chartGroups().map(g=>g.n);job.procs=O.filter(x=>P.has(x));pgR()});
- $("pgAll").onclick=()=>{job.procs=chartGroups().map(g=>g.n);pgR()};$("pgNone").onclick=()=>{job.procs=[];pgR()};
+ const pgSync=()=>{const P=new Set(job.procs||[]),G=chartGroups();document.querySelectorAll("[data-pg2]").forEach(b=>{const on=P.has(b.dataset.pg2);b.classList.toggle("on",on);b.setAttribute("aria-pressed",on)});const all=G.length&&G.every(g=>P.has(g.n)),A=document.querySelector("[data-pgall]");if(A){A.classList.toggle("on",!!all);A.setAttribute("aria-pressed",!!all)}$("pgMsg").textContent=P.size?P.size+"개 공정 선택됨":"선택 안 함 · 모든 공정 표시";saveJob()};
+ document.querySelectorAll("[data-pg2]").forEach(b=>b.onclick=()=>{const n=b.dataset.pg2,P=new Set(job.procs||[]);P.has(n)?P.delete(n):P.add(n);job.procs=chartGroups().map(g=>g.n).filter(x=>P.has(x));pgSync()});
+ document.querySelector("[data-pgall]").onclick=()=>{const G=chartGroups().map(g=>g.n),all=G.every(x=>(job.procs||[]).includes(x));job.procs=all?[]:G;pgSync()};
+ $("pgNone").onclick=()=>{job.procs=[];pgSync()};
  mcalc();const b=$("aiSel");if(b)b.onclick=()=>{const memo=String(job.m.memo||"").trim();if(!memo){$("aim").textContent="먼저 실측 메모를 적어 주세요.";return}job.aiText=memo;saveJob();view="con";render();scrollTo(0,0);const g=$("aiGo");if(g&&!g.disabled)aiItems(g,memo)};
  $("delJob").onclick=async e=>{const x=e.currentTarget;if(x.dataset.arm!=="1"){x.dataset.arm="1";x.textContent="사진까지 모두 지워져요. 정말 삭제할까요?";return}const id=job.id;await queue(()=>store.delJob(id));jobs=jobs.filter(j=>j.id!==id);openJob([...jobs].sort((a,b)=>(b.updated||"")>(a.updated||"")?1:-1)[0]?.id)}}
 function mcalc(){const e=$("mcalc");if(!e)return;e.textContent=num(job.m.py)?`도배 ${autoQ("roll")}롤 · 도배 작업자 ${autoQ("ww")}명 · 싱크대 약 ${r1(num(job.m.py)*0.145)}m 로 계산해요.`:"공급 평수를 넣으면 도배 롤 수와 작업자 수가 자동 계산돼요."}
