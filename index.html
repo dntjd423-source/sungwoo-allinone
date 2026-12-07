@@ -193,10 +193,11 @@ pre,.scroll{overflow-x:auto}
 /* v17.1 저장 표시 글자 길이가 바뀌어도 위쪽 칸이 움직이지 않게 */
 #sync{flex:0 0 8.5em;width:8.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:12.5px;text-align:start}
 
-/* v18 필요한 공정 */
+/* v18 필요한 공정 (v18.2 공정 색) */
 .pgs{display:flex;flex-wrap:wrap;gap:8px}
-.pgc{border:1px solid #e3dccf;background:#fff;border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;color:var(--ink);min-width:64px}
-.pgc.on{background:#fbf1e2;border-color:#a8582f;color:#7a3d1d;font-weight:700}
+.pgc{--c:#26231e;border:1.5px solid color-mix(in srgb,var(--c) 45%,#fff);background:color-mix(in srgb,var(--c) 7%,#fff);border-radius:999px;padding:8px 15px;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer;color:var(--c);min-width:64px}
+.pgc:hover{background:color-mix(in srgb,var(--c) 14%,#fff)}
+.pgc.on{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 2px 6px color-mix(in srgb,var(--c) 35%,transparent)}
 .pgbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 12px;padding:9px 12px;border:1px solid #ecd9bf;border-radius:12px;background:#fdf8f0;font-size:13.5px}
 
 /* v18 넣은 항목 2초 뒤 접기 */
@@ -422,7 +423,7 @@ const stepper=(k,label,unit,step=1)=>`<div><label for="m_${k}">${label}</label><
 function vMsr(){const m=job.m;
  $("view").innerHTML=`<div class="hcap">SUNGWOO DESIGN · SITE MEASURE</div><h1>${esc(job.apt||"새 현장")} 실측</h1><p class="lede">숫자만 채우면 수량이 견적에 자동으로 들어가요. 모르는 칸은 비워 두고 넘어가도 돼요.</p>
  <section class="card"><h2>필요한 공정</h2><p class="mu" style="margin:0 0 8px">이 현장에서 할 공정을 먼저 고르세요. 공사 항목에는 고른 공정만 나와요. 아무것도 안 고르면 모든 공정이 나와요.</p>
- <div class="pgs">${chartGroups().map(g=>{const on=(job.procs||[]).includes(g.n);return`<button class="pgc${on?" on":""}" data-pg2="${esc(g.n)}" aria-pressed="${on}">${on?"✓ ":""}${esc(g.n)}</button>`}).join("")}</div>
+ <div class="pgs">${chartGroups().map(g=>{const on=(job.procs||[]).includes(g.n);return`<button class="pgc${on?" on":""}" data-pg2="${esc(g.n)}" aria-pressed="${on}" style="--c:${pcol((g.m[0]||g.n).replace(/^#/,""))}">${on?"✓ ":""}${esc(g.n)}</button>`}).join("")}</div>
  <div class="row" style="margin-top:8px"><button class="sm" id="pgAll">전체 선택</button><button class="sm" id="pgNone">모두 해제</button><span class="msg">${(job.procs||[]).length?`${job.procs.length}개 공정 선택됨`:"선택 안 함 · 모든 공정 표시"}</span></div></section>
  <section class="card"><h2>고객·현장</h2><div class="g g2">
   <div><label for="j_apt">아파트·현장명</label><input id="j_apt" data-j="apt" value="${esc(job.apt)}" placeholder="예: 수성 롯데캐슬더퍼스트"></div>
