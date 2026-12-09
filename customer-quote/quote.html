@@ -108,9 +108,9 @@ footer{border-top:1px solid var(--ink);margin:0 22px;padding:16px 0 30px;font-si
 <section id="v1">
   <div class="frame"><div class="hero"><img src="img/hero.jpg" alt="성우디자인 시공 사례 거실"></div></div>
   <div class="cap"><span>성우디자인 시공 사례</span><span>죽곡 푸르지오</span></div>
-  <h1>김민지 고객님을 위한<br>상담 후 견적서</h1>
+  <h1 id="ttl">고객님을 위한<br>상담 후 견적서</h1>
   <p class="lead">상담에서 말씀 나눈 내용을 정리했어요. 천천히 살펴보세요.</p>
-  <dl class="meta"><dt>현장</dt><dd>대구 달서구 ○○아파트 105동</dd><dt>평형</dt><dd>34평</dd><dt>상담일</dt><dd>2026년 12월 9일</dd><dt>담당</dt><dd>신우성</dd></dl>
+  <dl class="meta" id="meta"></dl>
 
   <div class="frame"><div class="total">
     <small>총 견적금액</small><b id="tamt"></b><small>부가세 별도</small>
@@ -120,7 +120,7 @@ footer{border-top:1px solid var(--ink);margin:0 22px;padding:16px 0 30px;font-si
   <h2>공정별 금액</h2>
   <ul class="rows" id="rows"></ul>
   <div class="note"><b>꼭 확인해 주세요</b>공사신고비 · 엘리베이터 사용료 · 엘리베이터 보양비는 별도입니다. 최종 금액은 미팅에서 공사 범위를 함께 정하며 확정해요.</div>
-  <p class="sample">화면 시안 · 금액과 고객 정보는 예시입니다.</p>
+  <p class="sample" id="sample" hidden>화면 시안 · 금액과 고객 정보는 예시입니다.</p>
   <button class="btn" id="go2">견적 내용을 확인했어요 →</button>
 </section>
 
@@ -157,21 +157,34 @@ footer{border-top:1px solid var(--ink);margin:0 22px;padding:16px 0 30px;font-si
 
 <script>
 {
-const est={ // 예시 — 실제로는 현장 카드의 상담후 견적서에서 불러옴
+// 링크: /quote.html?id=현장ID&t=토큰 → GET /api/quote 로 상담후 견적서를 불러옴. id 없으면 예시(시안)로 보여 줌.
+const DEMO={customer:'김민지',addr:'대구 달서구 ○○아파트 105동',pyeong:'34평',date:'2026-12-09',manager:'신우성',
   items:[["철거","거실·주방·욕실1",2850000],["설비","주방 배관 이설",1200000],["전기","스위치·콘센트 교체, 조명 패키지",3300000],["목공","우물천장·문틀",4100000],["타일","욕실1 300×600",2450000],["도배","전체 실크",3150000],["바닥재","강마루 전체",4600000],["조명","세대등 교체",1250000],["입주청소","34평",442000]],
-  extra:[["공과잡비","",1166000],["기업이윤","",2333000]]
-};
-const $=id=>document.getElementById(id),won=n=>n.toLocaleString('ko-KR')+'원';
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const all=[...est.items,...est.extra],total=all.reduce((a,r)=>a+r[2],0),work=est.items.reduce((a,r)=>a+r[2],0);
-$('tamt').textContent=won(total);
-$('rows').innerHTML=all.map(r=>`<li><span class="t">${esc(r[0])}${r[1]?`<span class="d">${esc(r[1])}</span>`:''}</span><span class="dot"></span><span class="n">${won(r[2])}</span></li>`).join('')+`<li class="sum"><span class="t">합계</span><span class="dot" style="border:0"></span><span class="n">${won(total)}</span></li>`;
-const top=[...est.items].sort((a,b)=>b[2]-a[2]),C=['#a8582f','#c98a5e','#1d1b19','#7d746c'],rest=top.slice(4).reduce((a,r)=>a+r[2],0);
-const parts=[...top.slice(0,4).map((r,i)=>[r[0],r[2],C[i]]),['그 외',rest,'#d9d2cb']];
-$('mix').innerHTML=parts.map(p=>`<span style="flex:${p[1]};background:${p[2]}"></span>`).join('');
-$('legend').innerHTML=parts.map(p=>`<span><em style="background:${p[2]}"></em>${esc(p[0])} ${Math.round(p[1]/work*100)}%</span>`).join('');
-
+  extra:[["공과잡비","",1166000],["기업이윤","",2333000]],signed:null};
+const $=id=>document.getElementById(id),won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const qs=new URLSearchParams(location.search),ID=qs.get('id'),TK=qs.get('t');
+let est=null,total=0;
 const show=n=>{[1,2,3,4].forEach(i=>$('v'+i).hidden=i!==n);[1,2,3].forEach(i=>$('s'+i).className=i<n?'past':i===n?'on':'');scrollTo(0,0)};
+const fmtDate=d=>{const m=String(d||'').match(/(\d{4})-(\d{1,2})-(\d{1,2})/);return m?`${m[1]}년 ${+m[2]}월 ${+m[3]}일`:esc(d)};
+const receipt=(name,meet,sig)=>{$('receipt').innerHTML=`<div><span>성함</span><b>${esc(name)}</b></div><div><span>총 견적금액</span><b>${won(total)}</b></div><div><span>미팅 요청</span><b>${esc(meet)}</b></div><div><span>서명</span>${sig?`<img alt="서명" src="${esc(sig)}">`:''}</div>`};
+const render=d=>{
+  est=d;const all=[...d.items,...(d.extra||[])],work=d.items.reduce((a,r)=>a+r[2],0);total=all.reduce((a,r)=>a+r[2],0);
+  $('ttl').innerHTML=`${esc(d.customer)} 고객님을 위한<br>상담 후 견적서`;document.title=`${d.customer} 고객님 견적서 · 성우디자인`;
+  $('meta').innerHTML=[['현장',d.addr],['평형',d.pyeong],['상담일',fmtDate(d.date)],['담당',d.manager]].filter(r=>r[1]).map(r=>`<dt>${r[0]}</dt><dd>${r[0]==='상담일'?r[1]:esc(r[1])}</dd>`).join('');
+  $('tamt').textContent=won(total);
+  $('rows').innerHTML=all.map(r=>`<li><span class="t">${esc(r[0])}${r[1]?`<span class="d">${esc(r[1])}</span>`:''}</span><span class="dot"></span><span class="n">${won(r[2])}</span></li>`).join('')+`<li class="sum"><span class="t">합계</span><span class="dot" style="border:0"></span><span class="n">${won(total)}</span></li>`;
+  const top=[...d.items].sort((a,b)=>b[2]-a[2]),C=['#a8582f','#c98a5e','#1d1b19','#7d746c'],rest=top.slice(4).reduce((a,r)=>a+r[2],0);
+  const parts=[...top.slice(0,4).map((r,i)=>[r[0],r[2],C[i]]),...(rest?[['그 외',rest,'#d9d2cb']]:[])];
+  $('mix').innerHTML=parts.map(p=>`<span style="flex:${p[1]};background:${p[2]}"></span>`).join('');
+  $('legend').innerHTML=parts.map(p=>`<span><em style="background:${p[2]}"></em>${esc(p[0])} ${work?Math.round(p[1]/work*100):0}%</span>`).join('');
+  if(d.signed){receipt(d.signed.name,d.signed.meeting,d.signed.signUrl);show(4)}
+};
+(async()=>{
+  if(!ID){$('sample').hidden=false;render(DEMO);return}
+  try{const r=await fetch(`/api/quote?id=${encodeURIComponent(ID)}&t=${encodeURIComponent(TK||'')}`);if(!r.ok)throw r.status;render(await r.json())}
+  catch(e){$('v1').innerHTML='<h1>견적서를 열 수 없어요</h1><p class="lead">링크가 바뀌었거나 만료됐어요. 담당자에게 말씀해 주시면 새 링크를 보내드릴게요.</p><p class="contact">담당 <b>신우성 010-4455-7490</b><br>사무실 <b>053-633-2812</b></p>'}
+})();
 $('go2').onclick=()=>show(2);$('back1').onclick=()=>show(1);
 
 const cv=$('cv'),ctx=cv.getContext('2d');let drawing=false,inked=false,last=null;
@@ -202,10 +215,14 @@ $('cal').onclick=e=>{const b=e.target.closest('.day');if(!b||b.disabled)return;p
 $('slots').onclick=e=>{const b=e.target.closest('.slot');if(!b)return;slot=b.dataset.s;[...$('slots').children].forEach(x=>x.classList.toggle('sel',x===b));$('go4').disabled=false};
 $('pm').onclick=()=>{ym=new Date(ym.getFullYear(),ym.getMonth()-1,1);cal()};
 $('nx').onclick=()=>{ym=new Date(ym.getFullYear(),ym.getMonth()+1,1);cal()};
-$('go4').onclick=()=>{ // 실제 배포 때: 서버로 보내고 이메일·문자 알림
-  const [,m,d]=pick.split('-');
-  $('receipt').innerHTML=`<div><span>성함</span><b>${esc($('nm').value.trim())}</b></div><div><span>총 견적금액</span><b>${won(total)}</b></div><div><span>미팅 요청</span><b>${m}월 ${d}일 · ${esc(slot)}</b></div><div><span>서명</span><img alt="서명" src="${sign}"></div>`;
-  show(4)};
+$('go4').onclick=async()=>{
+  const [y,m,d]=pick.split('-').map(Number),meet=`${m}월 ${d}일 · ${slot}`,name=$('nm').value.trim();
+  if(ID){const b=$('go4');b.disabled=true;b.textContent='보내는 중…';
+    try{const r=await fetch('/api/quote/sign',{method:'POST',headers:{'content-type':'application/json'},
+      body:JSON.stringify({id:ID,t:TK,name,sign,meetDate:`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,meetTime:slot,meeting:meet})});
+      if(!r.ok)throw r.status}
+    catch(e){b.disabled=false;b.textContent='다시 보내기 →';$('dlabel').textContent='전송이 안 됐어요. 인터넷 연결을 확인하고 다시 눌러 주세요.';return}}
+  receipt(name,meet,sign);show(4)};
 }
 </script>
 </body>
