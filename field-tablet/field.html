@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>현장 실측 · 성우디자인</title>
+<meta name="claude:search" content="인테리어 현장에서 태블릿으로 쓰는 실측·사진 화면 시안입니다. 사진을 먼저 여러 장 찍고, 나중에 사진을 골라 거실·주방·욕실 같은 공간 버튼을 눌러 나눕니다. 공간마다 가로·세로·천장고를 큰 칸에 적으면 면적과 평이 바로 나오고, 인터넷이 끊겨도 기기에 저장됩니다.">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 현장용 공구 — 장갑 낀 손으로도 누르기 쉬운 큰 버튼, 군더더기 없음
+   IDEA: 현장 수첩 — 찍은 사진을 먼저 쌓아 두고, 나중에 공간별 칸에 끼워 넣는 바인더
+   PICTURE: 화면 위쪽의 '새 사진' 쟁반과 아래 공간별 칸
+   COLOUR/TYPE: 흰 바탕, 먹색 #1d1b19, 포인트 #a8582f(선택·버튼), 제목 고운바탕, 숫자 큼직
+   LAYOUT: 태블릿 가로 = 왼쪽 공간 목록 + 오른쪽 내용 / 폰 = 한 줄 */
+:root{color-scheme:light;--ink:#1d1b19;--sub:#76706a;--hair:#e6e0da;--pt:#a8582f;--mist:#f7f3ef;--ok:#3f7d4e}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+header{position:sticky;top:0;z-index:20;background:#fff;border-bottom:1px solid var(--ink);padding:10px max(16px,env(safe-area-inset-left)) 10px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header input{font:700 20px "Gowun Batang",serif;border:0;border-bottom:1px dashed var(--hair);padding:6px 2px;flex:1 1 220px;background:none}
+.sync{font-size:13px;color:var(--sub);white-space:nowrap}.sync b{color:var(--ok);font-weight:500}
+.cam{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 22px;background:var(--pt);color:#fff;border:0;font:700 18px "Noto Sans KR";cursor:pointer;border-radius:12px}
+.cam svg{width:26px;height:26px}
+.app{display:grid;align-content:start;grid-template-columns:220px minmax(0,1fr);min-height:calc(100vh - 80px)}
+nav{border-right:1px solid var(--hair);padding:12px 10px;position:sticky;top:80px;align-self:start;max-height:calc(100vh - 80px);overflow:auto}
+nav button{display:flex;justify-content:space-between;width:100%;min-height:50px;align-items:center;padding:0 14px;margin-bottom:4px;border:1px solid transparent;background:none;font:500 17px "Noto Sans KR";cursor:pointer;border-radius:10px;color:var(--ink);text-align:left}
+nav button span{font-size:13px;color:var(--sub);font-weight:400}
+nav button.on{background:var(--mist);border-color:var(--hair)}
+nav button.add{color:var(--pt);border:1px dashed var(--hair)}
+main{padding:16px clamp(14px,2.5vw,28px) 120px}
+h2{font:700 21px "Gowun Batang",serif;margin:8px 0 10px;display:flex;align-items:baseline;gap:10px}
+h2 small{font:400 14px "Noto Sans KR";color:var(--sub)}
+.tray{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.ph{position:relative;aspect-ratio:1;border:0;padding:0;background:var(--mist);cursor:pointer;overflow:hidden;border-radius:8px}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.ph .ck{position:absolute;top:6px;left:6px;width:30px;height:30px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.25);display:grid;place-items:center;color:#fff;font-weight:700}
+.ph.sel{outline:4px solid var(--pt);outline-offset:-4px}.ph.sel .ck{background:var(--pt)}
+.ph .up{position:absolute;right:6px;bottom:6px;font-size:11px;background:rgba(255,255,255,.9);padding:1px 6px;border-radius:6px;color:var(--sub)}
+.empty{border:1.5px dashed var(--hair);border-radius:12px;padding:28px;text-align:center;color:var(--sub)}
+.bar{position:fixed;left:0;right:0;bottom:0;z-index:30;background:#fff;border-top:1px solid var(--ink);padding:12px max(16px,env(safe-area-inset-left)) calc(12px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px rgba(0,0,0,.06)}
+.bar p{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between;gap:10px}
+.bar p button{border:0;background:none;color:var(--sub);font:15px "Noto Sans KR";min-height:36px;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:52px;min-width:88px;padding:0 16px;border:1px solid var(--ink);background:#fff;font:500 17px "Noto Sans KR";cursor:pointer;border-radius:10px;color:var(--ink)}
+.chip:active{background:var(--ink);color:#fff}
+.space{border-top:1px solid var(--ink);padding:16px 0 22px;margin-top:10px}
+.strip{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x mandatory}
+.strip .ph{flex:0 0 150px;scroll-snap-align:start}
+.meas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.2fr);gap:10px;margin-top:14px;align-items:end}
+.meas label{font-size:13px;color:var(--sub);display:block}
+.meas input{width:100%;font:500 24px "Noto Sans KR";padding:10px 12px;border:1px solid var(--hair);border-radius:10px;font-variant-numeric:tabular-nums;margin-top:2px}
+.meas input:focus{outline:3px solid #e9c7ad;border-color:var(--pt)}
+.area{padding:10px 12px;background:var(--mist);border-radius:10px;min-height:58px}
+.area b{font:700 22px "Noto Sans KR";display:block;line-height:1.2}.area span{font-size:13px;color:var(--sub)}
+textarea{width:100%;margin-top:10px;font:16px "Noto Sans KR";padding:10px 12px;border:1px solid var(--hair);border-radius:10px;min-height:56px;resize:vertical}
+.sum{display:flex;gap:18px;flex-wrap:wrap;padding:12px 14px;background:var(--mist);border-radius:10px;font-size:15px;margin-bottom:8px}
+.sum b{font-size:18px}
+.view{position:fixed;inset:0;z-index:50;background:rgba(15,14,13,.92);display:grid;grid-template-rows:minmax(0,1fr) auto;padding:env(safe-area-inset-top) 0 0}
+.view img{max-width:100%;max-height:100%;object-fit:contain;margin:auto;display:block}
+.view .ctl{background:#fff;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
+.view .ctl p{margin:0 0 8px;font-size:15px;display:flex;justify-content:space-between}
+.view .del{border:0;background:none;color:#b3412c;font:500 15px "Noto Sans KR";min-height:44px;cursor:pointer}
+.note{font-size:12px;color:#a59e97;margin-top:24px}
+button:focus-visible,input:focus-visible{outline:3px solid #e9c7ad;outline-offset:2px}
+[hidden]{display:none!important}
+@media(max-width:820px){.app{grid-template-columns:1fr}nav{position:static;max-height:none;border-right:0;border-bottom:1px solid var(--hair);display:flex;overflow-x:auto;gap:6px;padding:10px 12px}nav button{flex:none;width:auto;gap:8px;margin:0}
+ .meas{grid-template-columns:repeat(3,minmax(0,1fr))}.area{grid-column:1/-1}.tray{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}.cam{flex:1 1 100%;justify-content:center}}
+</style>
+</head>
+<body>
+<header>
+  <input id="site" value="" placeholder="현장 이름 (예: 죽곡 푸르지오 105동)" aria-label="현장 이름">
+  <span class="sync" id="sync"></span>
+  <button class="cam" id="camBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.6"/></svg>사진 찍기</button>
+  <input type="file" id="file" accept="image/*" capture="environment" multiple hidden>
+  <input type="file" id="file2" accept="image/*" multiple hidden>
+</header>
+<div class="app">
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+<div class="bar" id="bar" hidden>
+  <p><span id="selN"></span><span><button id="selAll">전체 선택</button> <button id="selNone">선택 해제</button></span></p>
+  <div class="chips" id="chips"></div>
+</div>
+<div class="view" id="view" hidden></div>
+
+<script>
+{
+// ── 저장: 사진은 기기(IndexedDB)에 먼저 저장 → 인터넷 되면 FieldAPI.upload 로 R2에 올림.
+//    실측·공간 정보는 localStorage + FieldAPI.saveCard 로 현장 카드(KV)에 저장. (내일 실제 API에 연결)
+window.FieldAPI = window.FieldAPI || { upload: null, saveCard: null };
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const KEY = 'field-tablet-v1';
+const DEF = ['거실', '주방', '안방', '방2', '방3', '욕실1', '욕실2', '현관', '발코니', '다용도실'];
+let S; try { S = JSON.parse(localStorage.getItem(KEY)) } catch { }
+S = S || { site: '', spaces: DEF.map(n => ({ n, w: '', d: '', h: '', memo: '' })), photos: [] }; // photos: {id, sp, t, url}
+let cur = 'new', sel = new Set(), urls = {};
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)) } catch { } ; syncTxt(); if (FieldAPI.saveCard) FieldAPI.saveCard(S).catch(() => { }) };
+
+// IndexedDB (사진 원본)
+const db = new Promise(res => { let r; try { r = indexedDB.open('field-photos', 1) } catch { res(null); return } r.onupgradeneeded = () => r.result.createObjectStore('p'); r.onsuccess = () => res(r.result); r.onerror = () => res(null) });
+const idb = async (mode, fn) => { const d = await db; if (!d) return null; return new Promise(res => { const tx = d.transaction('p', mode), st = tx.objectStore('p'), q = fn(st); tx.oncomplete = () => res(q && q.result); tx.onerror = () => res(null) }) };
+const putBlob = (id, b) => idb('readwrite', s => s.put(b, id));
+const getBlob = id => idb('readonly', s => s.get(id));
+const delBlob = id => idb('readwrite', s => s.delete(id));
+const src = async p => { if (urls[p.id]) return urls[p.id]; const b = await getBlob(p.id); return urls[p.id] = b ? URL.createObjectURL(b) : (p.url || '') };
+
+// 사진 줄이기(긴 쪽 1600px, JPEG) → 올리는 시간·용량 절약
+const shrink = f => new Promise(res => { const u = URL.createObjectURL(f), im = new Image(); im.onload = () => { const k = Math.min(1, 1600 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); c.toBlob(b => res(b || f), 'image/jpeg', .82) }; im.onerror = () => res(f); im.src = u });
+
+const addFiles = async files => {
+  for (const f of files) { const id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), b = await shrink(f); await putBlob(id, b); S.photos.push({ id, sp: '', t: Date.now(), url: '' }); }
+  cur = 'new'; save(); render(); upload();
+};
+let busy = false;
+const upload = async () => {
+  if (busy || !FieldAPI.upload || !navigator.onLine) return; busy = true;
+  for (const p of S.photos.filter(p => !p.url)) { try { const b = await getBlob(p.id); if (b) { p.url = await FieldAPI.upload(b, { space: p.sp, site: S.site }); save() } } catch { break } }
+  busy = false; render();
+};
+addEventListener('online', upload);
+const syncTxt = () => { const n = S.photos.filter(p => !p.url).length; $('sync').innerHTML = !FieldAPI.upload ? '기기에 저장됨' : n ? `올리는 중 ${n}장${navigator.onLine ? '' : ' (인터넷 끊김 · 기기에 저장됨)'}` : '<b>모두 저장됨</b>' };
+
+const m2 = s => { const w = +s.w, d = +s.d; return w > 0 && d > 0 ? w * d / 1e6 : 0 };
+const navR = () => {
+  const cnt = n => S.photos.filter(p => p.sp === n).length, un = cnt('');
+  $('nav').innerHTML = `<button data-n="new" class="${cur === 'new' ? 'on' : ''}">새 사진 <span>${un}</span></button><button data-n="all" class="${cur === 'all' ? 'on' : ''}">전체 보기 <span>${S.spaces.length}칸</span></button>` +
+    S.spaces.map(s => `<button data-n="${esc(s.n)}" class="${cur === s.n ? 'on' : ''}">${esc(s.n)} <span>${cnt(s.n)}장${m2(s) ? ' · ' + m2(s).toFixed(1) + '㎡' : ''}</span></button>`).join('') +
+    `<button class="add" data-n="+">＋ 공간 추가</button>`;
+};
+const thumb = (p, selectable) => `<button class="ph${sel.has(p.id) ? ' sel' : ''}" data-id="${p.id}" data-s="${selectable ? 1 : 0}"><img data-src="${p.id}" alt="">${selectable ? `<span class="ck">${sel.has(p.id) ? '✓' : ''}</span>` : ''}${FieldAPI.upload && !p.url ? '<span class="up">대기</span>' : ''}</button>`;
+const spaceBlock = (s, i) => { const ps = S.photos.filter(p => p.sp === s.n), a = m2(s);
+  return `<div class="space"><h2>${esc(s.n)} <small>사진 ${ps.length}장</small></h2>
+  ${ps.length ? `<div class="strip">${ps.map(p => thumb(p, false)).join('')}</div>` : '<div class="empty" style="padding:14px">아직 사진이 없어요. 새 사진에서 골라 넣으세요.</div>'}
+  <div class="meas">
+    <div><label for="w${i}">가로 (mm)</label><input id="w${i}" data-i="${i}" data-k="w" inputmode="numeric" enterkeyhint="next" value="${esc(s.w)}"></div>
+    <div><label for="d${i}">세로 (mm)</label><input id="d${i}" data-i="${i}" data-k="d" inputmode="numeric" enterkeyhint="next" value="${esc(s.d)}"></div>
+    <div><label for="h${i}">천장고 (mm)</label><input id="h${i}" data-i="${i}" data-k="h" inputmode="numeric" enterkeyhint="next" value="${esc(s.h)}"></div>
+    <div class="area" id="a${i}">${a ? `<b>${a.toFixed(2)}㎡</b><span>${(a / 3.3058).toFixed(2)}평${+s.h > 0 ? ` · 벽 ${(2 * (+s.w + +s.d) * +s.h / 1e6).toFixed(1)}㎡` : ''}</span>` : '<span>가로·세로를 적으면 면적이 나와요</span>'}</div>
+  </div>
+  <textarea data-i="${i}" data-k="memo" placeholder="메모 (예: 우물천장 있음, 몰딩 교체)">${esc(s.memo)}</textarea></div>` };
+const render = () => {
+  navR(); const un = S.photos.filter(p => !p.sp); let h = '';
+  if (cur === 'new') {
+    h = `<h2>새 사진 <small>찍은 사진을 골라서 아래 공간 버튼을 누르세요</small></h2>` + (un.length ? `<div class="tray">${un.map(p => thumb(p, true)).join('')}</div>` :
+      `<div class="empty">공간을 안 고른 사진이 없어요.<br><br><button class="chip" id="pick">앨범에서 가져오기</button></div>`);
+  } else if (cur === 'all') {
+    const tot = S.spaces.reduce((a, s) => a + m2(s), 0);
+    h = `<div class="sum"><span>전체 사진 <b>${S.photos.length}</b>장</span><span>공간 <b>${S.spaces.length}</b>칸</span><span>잰 바닥 <b>${tot.toFixed(1)}㎡ (${(tot / 3.3058).toFixed(1)}평)</b></span></div>` + S.spaces.map(spaceBlock).join('');
+  } else { const i = S.spaces.findIndex(s => s.n === cur); h = i < 0 ? '' : spaceBlock(S.spaces[i], i) }
+  $('main').innerHTML = h + '<p class="note">화면 시안 · 사진은 이 기기에 저장돼요. 내일 홈페이지 현장 카드와 연결합니다.</p>';
+  document.querySelectorAll('img[data-src]').forEach(async im => { const p = S.photos.find(x => x.id === im.dataset.src); if (p) im.src = await src(p) });
+  bar(); syncTxt();
+};
+const bar = () => { $('bar').hidden = !sel.size; $('selN').textContent = `${sel.size}장 골랐어요 → 어느 공간인가요?`; $('chips').innerHTML = S.spaces.map(s => `<button class="chip" data-sp="${esc(s.n)}">${esc(s.n)}</button>`).join('') };
+
+$('camBtn').onclick = () => $('file').click();
+$('file').onchange = e => { addFiles([...e.target.files]); e.target.value = '' };
+$('file2').onchange = e => { addFiles([...e.target.files]); e.target.value = '' };
+$('site').value = S.site; $('site').oninput = e => { S.site = e.target.value; save() };
+$('nav').onclick = e => { const b = e.target.closest('button'); if (!b) return; const n = b.dataset.n;
+  if (n === '+') { addSpace(); return } cur = n; sel.clear(); render(); scrollTo(0, 0) };
+const addSpace = () => { const base = '방', used = new Set(S.spaces.map(s => s.n)); let k = 2; while (used.has(base + k)) k++;
+  const n = (window.prompt && (() => { try { return prompt('공간 이름', base + k) } catch { return null } })()) || base + k; if (used.has(n)) return;
+  S.spaces.push({ n, w: '', d: '', h: '', memo: '' }); save(); render() };
+$('main').onclick = e => { if (e.target.id === 'pick') { $('file2').click(); return }
+  const b = e.target.closest('.ph'); if (!b) return; const id = b.dataset.id;
+  if (b.dataset.s === '1') { sel.has(id) ? sel.delete(id) : sel.add(id); b.classList.toggle('sel'); b.querySelector('.ck').textContent = sel.has(id) ? '✓' : ''; bar() } else openView(id) };
+$('chips').onclick = e => { const b = e.target.closest('.chip'); if (!b) return; const sp = b.dataset.sp;
+  if ($('view').dataset.id) { const p = S.photos.find(x => x.id === $('view').dataset.id); p.sp = sp; closeView(); save(); render(); return }
+  S.photos.forEach(p => { if (sel.has(p.id)) p.sp = sp }); sel.clear(); save(); render() };
+$('selAll').onclick = () => { S.photos.filter(p => !p.sp).forEach(p => sel.add(p.id)); render() };
+$('selNone').onclick = () => { sel.clear(); render() };
+// 치수 입력: 숫자만, 엔터 → 다음 칸
+$('main').addEventListener('input', e => { const t = e.target, i = t.dataset.i; if (i == null) return; const s = S.spaces[+i];
+  if (t.dataset.k === 'memo') s.memo = t.value; else { t.value = t.value.replace(/[^\d]/g, ''); s[t.dataset.k] = t.value;
+    const a = m2(s); $('a' + i).innerHTML = a ? `<b>${a.toFixed(2)}㎡</b><span>${(a / 3.3058).toFixed(2)}평${+s.h > 0 ? ` · 벽 ${(2 * (+s.w + +s.d) * +s.h / 1e6).toFixed(1)}㎡` : ''}</span>` : '<span>가로·세로를 적으면 면적이 나와요</span>' }
+  save(); navR() });
+$('main').addEventListener('keydown', e => { if (e.key !== 'Enter' || e.target.tagName !== 'INPUT') return; e.preventDefault();
+  const all = [...document.querySelectorAll('.meas input')], k = all.indexOf(e.target); (all[k + 1] || e.target).focus() });
+// 크게 보기: 공간 바꾸기·삭제
+const openView = async id => { const p = S.photos.find(x => x.id === id), v = $('view'); v.dataset.id = id;
+  v.innerHTML = `<div style="display:grid;min-height:0" id="vclose"><img src="${await src(p)}" alt=""></div><div class="ctl"><p><span>${esc(p.sp || '공간 안 고름')} → 다른 공간으로 옮기기</span><button class="del" id="vdel">사진 삭제</button></p><div class="chips">${S.spaces.map(s => `<button class="chip" data-sp="${esc(s.n)}">${esc(s.n)}</button>`).join('')}<button class="chip" data-sp="">공간 빼기</button></div></div>`;
+  v.hidden = false };
+const closeView = () => { const v = $('view'); v.hidden = true; delete v.dataset.id };
+$('view').onclick = async e => { const v = $('view');
+  if (e.target.closest('#vclose')) { closeView(); return }
+  if (e.target.id === 'vdel') { const id = v.dataset.id; S.photos = S.photos.filter(p => p.id !== id); await delBlob(id); closeView(); save(); render(); return }
+  const b = e.target.closest('.chip'); if (b) { S.photos.find(x => x.id === v.dataset.id).sp = b.dataset.sp; closeView(); save(); render() } };
+render(); upload();
+}
+</script>
+</body>
+</html>
