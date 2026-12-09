@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>성우디자인 견적서 확인</title>
+<meta name="claude:search" content="인테리어 회사가 고객에게 카톡으로 보내는 견적서 확인 화면 시안입니다. 고객은 시공 사진과 함께 상담 후 견적서를 보고, 손가락으로 서명한 뒤 달력에서 미팅 날짜와 시간을 고릅니다. 흰 바탕에 가는 먹선 액자, 갈색 포인트의 휴대폰 화면입니다.">
+<!-- 카톡 링크 미리보기(실제 배포 때 주소만 바꿔 넣기) -->
+<meta property="og:title" content="성우디자인 · 상담 후 견적서가 도착했어요">
+<meta property="og:description" content="견적을 확인하고 서명하시면 미팅 날짜를 바로 고르실 수 있어요.">
+<meta property="og:image" content="img/kakao-card.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용하고 정중한 회사 편지 — 고객이 폰으로 천천히 읽는 견적서
+   IDEA: 먹선 액자 — 가는 검은 선 두 겹 안에 사진과 금액을 걸어 둔 한 장의 종이
+   PICTURE: 첫 화면 위쪽 절반을 채우는 액자 속 시공 사진
+   COLOUR/TYPE: 흰 종이, 먹색 #1d1b19, 포인트 #a8582f는 금액과 선택에만 / 제목 고운바탕, 본문 Noto Sans KR
+   LAYOUT: 한 줄 세로 흐름, 위쪽 3단계 진행선, 버튼은 먹색 */
+:root{color-scheme:light;--paper:#fff;--ink:#1d1b19;--sub:#76706a;--hair:#e6e0da;--pt:#a8582f;--mist:#f7f3ef}
+*{box-sizing:border-box;min-width:0}
+html{background:#efebe7}
+body{margin:0;color:var(--ink);font:16px/1.65 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:520px;margin:0 auto;background:var(--paper);min-height:100vh}
+header{display:flex;justify-content:space-between;align-items:center;padding:18px 22px}
+header img{height:34px;width:auto;display:block}
+header span{font-size:12px;color:var(--sub)}
+.steps{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.96);backdrop-filter:blur(6px);display:grid;grid-template-columns:repeat(3,1fr);padding:10px 22px 12px;border-top:1px solid var(--ink);border-bottom:1px solid var(--hair)}
+.steps div{display:flex;align-items:center;gap:7px;font-size:13px;color:#b0a9a2}
+.steps i{font-style:normal;width:22px;height:22px;border:1px solid currentColor;border-radius:50%;display:grid;place-items:center;font:500 12px "Noto Sans KR";flex:none}
+.steps .on{color:var(--ink);font-weight:500}.steps .on i{background:var(--ink);color:#fff;border-color:var(--ink)}
+.steps .past{color:var(--pt)}
+section{padding:0 22px 34px}
+.frame{border:1px solid var(--ink);padding:7px;margin:22px 0 0}
+.frame>div{border:1px solid var(--ink)}
+.hero{position:relative;aspect-ratio:10/8;overflow:hidden}
+.hero img{width:100%;height:100%;object-fit:cover;display:block}
+.cap{display:flex;justify-content:space-between;font-size:12px;color:var(--sub);margin-top:8px}
+h1{font:700 clamp(26px,7.4vw,32px)/1.3 "Gowun Batang",serif;margin:26px 0 6px;text-wrap:balance;letter-spacing:-.01em}
+h2{font:700 19px/1.3 "Gowun Batang",serif;margin:30px 0 4px}
+.meta{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;font-size:14px;margin:14px 0 0;padding:12px 0;border-top:1px solid var(--hair);border-bottom:1px solid var(--hair)}
+.meta dt{color:var(--sub)}.meta dd{margin:0}
+.total{text-align:center;padding:26px 16px 22px}
+.total small{display:block;font-size:13px;color:var(--sub);letter-spacing:.04em}
+.total b{display:block;font:700 clamp(32px,10vw,44px)/1.2 "Gowun Batang",serif;color:var(--pt);margin:6px 0 2px;white-space:nowrap}
+.mix{display:flex;height:6px;margin:18px 4px 10px;gap:2px}
+.mix span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;color:var(--sub)}
+.legend em{font-style:normal;display:inline-block;width:8px;height:8px;margin-right:5px;vertical-align:1px}
+.rows{list-style:none;padding:0;margin:8px 0 0}
+.rows li{display:flex;align-items:baseline;gap:8px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.rows li .t{flex:none;max-width:62%}
+.rows li .d{display:block;font-size:13px;color:var(--sub)}
+.rows li .dot{flex:1;border-bottom:1px dotted #cfc7bf;transform:translateY(-4px)}
+.rows li .n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.rows li.sum{border-bottom:0;border-top:1px solid var(--ink);margin-top:-1px;font-weight:700}
+.note{margin-top:22px;padding:16px 18px;background:var(--mist);font-size:14px;color:#5a544f}
+.note b{display:block;color:var(--ink);font:700 15px "Gowun Batang",serif;margin-bottom:4px}
+.sample{font-size:12px;color:#a59e97;margin-top:10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:54px;border:0;background:var(--ink);color:#fff;font:500 16px "Noto Sans KR";cursor:pointer;margin-top:22px;letter-spacing:.02em}
+.btn:disabled{background:#d6d0ca;cursor:default}
+.btn.line{background:#fff;color:var(--ink);border:1px solid var(--hair);min-height:48px;margin-top:10px;font-size:15px}
+.btn:focus-visible,input:focus-visible,.day:focus-visible,.slot:focus-visible{outline:2px solid var(--pt);outline-offset:3px}
+.lead{color:var(--sub);font-size:15px;margin:0}
+label.f{display:block;font-size:14px;color:var(--sub);margin-top:24px}
+input[type=text]{width:100%;font:17px "Noto Sans KR";padding:10px 2px;border:0;border-bottom:1px solid var(--ink);margin-top:2px;background:none;border-radius:0}
+.pad{position:relative;height:210px;touch-action:none;background:#fff}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%}
+.pad .base{position:absolute;left:22px;right:22px;bottom:46px;border-bottom:1px solid #d8d1ca;pointer-events:none}
+.pad .x{position:absolute;left:22px;bottom:52px;font:20px "Gowun Batang",serif;color:#c9c1b9;pointer-events:none}
+.pad .ph{position:absolute;inset:0;display:grid;place-items:center;color:#c2bab2;font-size:14px;pointer-events:none;padding-bottom:30px}
+.padbar{display:flex;justify-content:space-between;align-items:center;margin-top:24px;font-size:14px;color:var(--sub)}
+.padbar button{border:0;background:none;color:var(--pt);font:500 14px "Noto Sans KR";cursor:pointer;min-height:44px;padding:0 4px}
+label.chk{display:flex;gap:10px;align-items:center;margin-top:18px;font-size:15px;cursor:pointer;min-height:44px}
+label.chk input{width:22px;height:22px;accent-color:var(--ink);flex:none;margin:0}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-top:22px}
+.calh b{font:700 19px "Gowun Batang",serif}
+.calh button{width:44px;height:44px;border:1px solid var(--hair);background:#fff;font-size:18px;cursor:pointer;color:var(--ink)}
+.calh button:disabled{opacity:.3;cursor:default}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin-top:12px;text-align:center}
+.grid .w{font-size:12px;color:var(--sub);padding:6px 0;border-bottom:1px solid var(--hair);margin-bottom:4px}
+.day{width:44px;height:44px;border:0;background:none;font:400 16px "Noto Sans KR";cursor:pointer;color:var(--ink);border-radius:50%;justify-self:center;padding:0}
+.day:disabled{color:#d4cdc6;cursor:default}
+.day.sun{color:#c0503a}.day.sun:disabled{color:#ebcfc8}
+.day.sel{background:var(--ink);color:#fff}
+.slots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.slot{min-height:48px;border:1px solid var(--hair);background:#fff;font:15px "Noto Sans KR";cursor:pointer;color:var(--ink)}
+.slot.sel{border-color:var(--pt);color:var(--pt);font-weight:500;box-shadow:inset 0 0 0 1px var(--pt)}
+.when{margin-top:22px;font:700 16px "Gowun Batang",serif}
+.done{text-align:center}
+.receipt{text-align:left;padding:18px 18px 14px;font-size:15px}
+.receipt div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--hair)}
+.receipt div:last-child{border:0;display:block}
+.receipt span{color:var(--sub)}
+.receipt img{display:block;height:64px;margin-top:4px}
+.contact{margin-top:22px;font-size:14px;color:var(--sub);line-height:1.9}
+.contact b{color:var(--ink);font-weight:500}
+footer{border-top:1px solid var(--ink);margin:0 22px;padding:16px 0 30px;font-size:12px;color:var(--sub);display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 12px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:no-preference){section:not([hidden]){animation:in .35s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header><img src="img/logo.png" alt="성우디자인 SUNGWOO DESIGN"><span>상담 후 견적서</span></header>
+<nav class="steps" aria-label="진행 단계"><div id="s1" class="on"><i>1</i>견적 확인</div><div id="s2"><i>2</i>서명</div><div id="s3"><i>3</i>미팅 날짜</div></nav>
+
+<section id="v1">
+  <div class="frame"><div class="hero"><img src="img/hero.jpg" alt="성우디자인 시공 사례 거실"></div></div>
+  <div class="cap"><span>성우디자인 시공 사례</span><span>죽곡 푸르지오</span></div>
+  <h1>김민지 고객님을 위한<br>상담 후 견적서</h1>
+  <p class="lead">상담에서 말씀 나눈 내용을 정리했어요. 천천히 살펴보세요.</p>
+  <dl class="meta"><dt>현장</dt><dd>대구 달서구 ○○아파트 105동</dd><dt>평형</dt><dd>34평</dd><dt>상담일</dt><dd>2026년 12월 9일</dd><dt>담당</dt><dd>신우성</dd></dl>
+
+  <div class="frame"><div class="total">
+    <small>총 견적금액</small><b id="tamt"></b><small>부가세 별도</small>
+    <div class="mix" id="mix"></div><div class="legend" id="legend"></div>
+  </div></div>
+
+  <h2>공정별 금액</h2>
+  <ul class="rows" id="rows"></ul>
+  <div class="note"><b>꼭 확인해 주세요</b>공사신고비 · 엘리베이터 사용료 · 엘리베이터 보양비는 별도입니다. 최종 금액은 미팅에서 공사 범위를 함께 정하며 확정해요.</div>
+  <p class="sample">화면 시안 · 금액과 고객 정보는 예시입니다.</p>
+  <button class="btn" id="go2">견적 내용을 확인했어요 →</button>
+</section>
+
+<section id="v2" hidden>
+  <h1>확인 서명</h1>
+  <p class="lead">계약서가 아니에요. 견적서를 받아 보셨다는 확인이며, 내용은 미팅에서 함께 조정할 수 있어요.</p>
+  <label class="f" for="nm">성함</label>
+  <input type="text" id="nm" autocomplete="name" placeholder="홍길동">
+  <div class="padbar">손가락으로 서명해 주세요<button id="clr">다시 쓰기</button></div>
+  <div class="frame" style="margin-top:6px"><div class="pad"><canvas id="cv"></canvas><span class="base"></span><span class="x">×</span><span class="ph" id="ph">여기에 서명</span></div></div>
+  <label class="chk"><input type="checkbox" id="agree"> 위 견적 내용을 확인했습니다</label>
+  <button class="btn" id="go3" disabled>서명하고 미팅 날짜 고르기 →</button>
+  <button class="btn line" id="back1">견적서 다시 보기</button>
+</section>
+
+<section id="v3" hidden>
+  <h1>언제 만나 뵐까요?</h1>
+  <p class="lead">편하신 날짜와 시간을 골라 주세요. 담당자가 확인 후 연락드려요. 일요일은 쉽니다.</p>
+  <div class="calh"><button id="pm" aria-label="이전 달">‹</button><b id="mlabel"></b><button id="nx" aria-label="다음 달">›</button></div>
+  <div class="grid" id="cal"></div>
+  <div id="slotwrap" hidden><div class="when" id="dlabel"></div><div class="slots" id="slots"></div></div>
+  <button class="btn" id="go4" disabled>이 날짜로 요청하기 →</button>
+</section>
+
+<section id="v4" class="done" hidden>
+  <h1>감사합니다</h1>
+  <p class="lead">서명과 미팅 요청이 성우디자인에 전달됐어요.<br>담당자가 확인 후 연락드릴게요.</p>
+  <div class="frame"><div class="receipt" id="receipt"></div></div>
+  <p class="contact">담당 <b>신우성 010-4455-7490</b><br>사무실 <b>053-633-2812</b></p>
+</section>
+
+<footer><span>성우디자인 · (주)성우산업 인테리어 사업부</span><span>sungwoodesign.co.kr</span></footer>
+</div>
+
+<script>
+{
+const est={ // 예시 — 실제로는 현장 카드의 상담후 견적서에서 불러옴
+  items:[["철거","거실·주방·욕실1",2850000],["설비","주방 배관 이설",1200000],["전기","스위치·콘센트 교체, 조명 패키지",3300000],["목공","우물천장·문틀",4100000],["타일","욕실1 300×600",2450000],["도배","전체 실크",3150000],["바닥재","강마루 전체",4600000],["조명","세대등 교체",1250000],["입주청소","34평",442000]],
+  extra:[["공과잡비","",1166000],["기업이윤","",2333000]]
+};
+const $=id=>document.getElementById(id),won=n=>n.toLocaleString('ko-KR')+'원';
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const all=[...est.items,...est.extra],total=all.reduce((a,r)=>a+r[2],0),work=est.items.reduce((a,r)=>a+r[2],0);
+$('tamt').textContent=won(total);
+$('rows').innerHTML=all.map(r=>`<li><span class="t">${esc(r[0])}${r[1]?`<span class="d">${esc(r[1])}</span>`:''}</span><span class="dot"></span><span class="n">${won(r[2])}</span></li>`).join('')+`<li class="sum"><span class="t">합계</span><span class="dot" style="border:0"></span><span class="n">${won(total)}</span></li>`;
+const top=[...est.items].sort((a,b)=>b[2]-a[2]),C=['#a8582f','#c98a5e','#1d1b19','#7d746c'],rest=top.slice(4).reduce((a,r)=>a+r[2],0);
+const parts=[...top.slice(0,4).map((r,i)=>[r[0],r[2],C[i]]),['그 외',rest,'#d9d2cb']];
+$('mix').innerHTML=parts.map(p=>`<span style="flex:${p[1]};background:${p[2]}"></span>`).join('');
+$('legend').innerHTML=parts.map(p=>`<span><em style="background:${p[2]}"></em>${esc(p[0])} ${Math.round(p[1]/work*100)}%</span>`).join('');
+
+const show=n=>{[1,2,3,4].forEach(i=>$('v'+i).hidden=i!==n);[1,2,3].forEach(i=>$('s'+i).className=i<n?'past':i===n?'on':'');scrollTo(0,0)};
+$('go2').onclick=()=>show(2);$('back1').onclick=()=>show(1);
+
+const cv=$('cv'),ctx=cv.getContext('2d');let drawing=false,inked=false,last=null;
+const fit=()=>{const r=cv.getBoundingClientRect(),d=devicePixelRatio||1;if(!r.width)return;const keep=inked?cv.toDataURL():null;cv.width=r.width*d;cv.height=r.height*d;ctx.setTransform(d,0,0,d,0,0);ctx.lineWidth=2.4;ctx.lineCap=ctx.lineJoin='round';ctx.strokeStyle='#1d1b19';if(keep){const im=new Image();im.onload=()=>ctx.drawImage(im,0,0,r.width,r.height);im.src=keep}};
+const ro=new ResizeObserver(fit);ro.observe(cv);
+const pt=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+cv.addEventListener('pointerdown',e=>{drawing=true;last=pt(e);cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{if(!drawing)return;const p=pt(e);ctx.beginPath();ctx.moveTo(...last);ctx.lineTo(...p);ctx.stroke();last=p;if(!inked){inked=true;$('ph').hidden=true;chk()}});
+['pointerup','pointercancel'].forEach(t=>cv.addEventListener(t,()=>drawing=false));
+const chk=()=>{$('go3').disabled=!(inked&&$('agree').checked&&$('nm').value.trim())};
+$('clr').onclick=()=>{ctx.clearRect(0,0,cv.width,cv.height);inked=false;$('ph').hidden=false;chk()};
+$('agree').onchange=chk;$('nm').oninput=chk;
+let sign=null;$('go3').onclick=()=>{sign=cv.toDataURL('image/png');show(3);cal()};
+
+const today=new Date();today.setHours(0,0,0,0);
+let ym=new Date(today.getFullYear(),today.getMonth(),1),pick=null,slot=null;
+const SL=['오전 10시','오후 1시','오후 3시','오후 5시','저녁 7시','상관없어요'];
+const cal=()=>{const y=ym.getFullYear(),m=ym.getMonth();$('mlabel').textContent=`${y}년 ${m+1}월`;
+  $('pm').disabled=y===today.getFullYear()&&m===today.getMonth();
+  const first=new Date(y,m,1).getDay(),days=new Date(y,m+1,0).getDate();
+  let h=['일','월','화','수','목','금','토'].map(w=>`<div class="w">${w}</div>`).join('')+'<div></div>'.repeat(first);
+  for(let d=1;d<=days;d++){const dt=new Date(y,m,d),sun=dt.getDay()===0,off=dt<=today||sun,k=`${y}-${m+1}-${d}`;
+    h+=`<button class="day${sun?' sun':''}${pick===k?' sel':''}" data-k="${k}" ${off?'disabled':''}>${d}</button>`}
+  $('cal').innerHTML=h};
+$('cal').onclick=e=>{const b=e.target.closest('.day');if(!b||b.disabled)return;pick=b.dataset.k;slot=null;cal();
+  const [y,m,d]=pick.split('-').map(Number);$('dlabel').textContent=`${m}월 ${d}일 ${'일월화수목금토'[new Date(y,m-1,d).getDay()]}요일, 몇 시가 편하세요?`;
+  $('slotwrap').hidden=false;$('slots').innerHTML=SL.map(s=>`<button class="slot" data-s="${s}">${s}</button>`).join('');$('go4').disabled=true};
+$('slots').onclick=e=>{const b=e.target.closest('.slot');if(!b)return;slot=b.dataset.s;[...$('slots').children].forEach(x=>x.classList.toggle('sel',x===b));$('go4').disabled=false};
+$('pm').onclick=()=>{ym=new Date(ym.getFullYear(),ym.getMonth()-1,1);cal()};
+$('nx').onclick=()=>{ym=new Date(ym.getFullYear(),ym.getMonth()+1,1);cal()};
+$('go4').onclick=()=>{ // 실제 배포 때: 서버로 보내고 이메일·문자 알림
+  const [,m,d]=pick.split('-');
+  $('receipt').innerHTML=`<div><span>성함</span><b>${esc($('nm').value.trim())}</b></div><div><span>총 견적금액</span><b>${won(total)}</b></div><div><span>미팅 요청</span><b>${m}월 ${d}일 · ${esc(slot)}</b></div><div><span>서명</span><img alt="서명" src="${sign}"></div>`;
+  show(4)};
+}
+</script>
+</body>
+</html>
